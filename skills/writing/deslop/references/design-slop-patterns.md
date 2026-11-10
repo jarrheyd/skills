@@ -275,3 +275,16 @@ From Nutlope/hallmark (reel De2C0LADUkG, a top-10 design skills list). Run `sh ~
 11. Every page has a meta description.
 
 Proof run 11-11: the Agos releases page (`page/agos-releases.html`, built by `_meta/crews/keeper/agos-1528e8b9/status.mjs`) went from 9 FAIL, 1 REFLEX, 3 WARN to 0.
+
+## Backgrounds with material (2026-11-11)
+
+From Charles Liu's reel "22 Backgrounds to Make Designs Less Flat" (instagram.com/reel/DffEWqKhKWo). A flat background is fine when the content does the work (pattern 11). When a surface feels empty, give it a material instead of a gradient blob.
+
+Fits our rules, built in code or from a real photo: felt, paper, and speckled graphite textures; grain on a gradient; halftone; dithered images; stippled gradients; contour lines; blueprint grids; pixel mosaics; ASCII art; fluted glass and lens distortion as a CSS or shader effect over a real photo; water ripples and thermal gradients as shaders; real cloud sky, grass, landscape, and blurred photos; public-domain paintings with the source named.
+
+Clashes with our rules:
+- Iridescent shapes: the holographic "thin film" render is an AI default. The hook blocks a gradient with magenta and cyan stops (0 hits in 74,661 of our files, 11-11).
+- Square dot grids: decoration with no information (Less is more). Use one only when it carries data or a real grid.
+- Any of these as an AI-generated image. Draw it in code or use a real photo (his rule 11-02).
+
+Grain overlays are on purpose in some of our own brand sites (347 files use an SVG noise filter), so grain is never a tell on its own.

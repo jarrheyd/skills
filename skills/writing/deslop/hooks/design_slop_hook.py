@@ -75,6 +75,8 @@ TELLS = [
      "left-border accent stripe (border-l-4) - the generic 'accent card' move"),
     (r"\bblur-(?:2xl|3xl|\[(?:[2-9]\d|\d{3})px\])\b",
      "decorative blur blob or halo (blur-3xl) - AI background decoration; delete it"),
+    (r"(?is)(?:conic|linear|radial)-gradient\((?:[^()]|\([^()]*\))*?(?:#f0f\b|#ff00ff|\bmagenta\b|\bfuchsia\b)(?:[^()]|\([^()]*\))*?(?:#0ff\b|#00ffff|\bcyan\b|\baqua\b)|(?:conic|linear|radial)-gradient\((?:[^()]|\([^()]*\))*?(?:#0ff\b|#00ffff|\bcyan\b|\baqua\b)(?:[^()]|\([^()]*\))*?(?:#f0f\b|#ff00ff|\bmagenta\b|\bfuchsia\b)",
+     "iridescent rainbow gradient (magenta and cyan stops in one gradient) - the holographic 'thin film' AI render (reel DffEWqKhKWo); use a material with intent: grain, halftone, paper, a real photo"),
     (r"(?i)\b(?:supercharge|turbocharge|unleash|revolutioni[sz]e|game[- ]chang(?:er|ing)|elevate your)\b",
      "AI launch-page copy ('supercharge your workflow') - say what it does in plain words"),
 ]
