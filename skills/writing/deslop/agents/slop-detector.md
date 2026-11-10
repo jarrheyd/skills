@@ -79,5 +79,6 @@ Then the five questions, each answered yes or no with a reason, and the three fi
 - Reference the exact pattern from the reference files.
 - Do not over-flag. One filler transition in 2000 words is not a violation.
 - Distinguish an AI pattern from plain bad writing. Report the patterns that signal generation.
+- For a page or component file (.html, .css, .jsx, .tsx, .vue, .svelte), run `sh ~/.claude/skills/deslop/scripts/sloplint.sh <file> --scope page` and report its FAIL and REFLEX lines with the rest (Hallmark floor in `design-slop-patterns.md`).
 - If a `BRAND-SYSTEM.md` or `DESIGN-SYSTEM.md` exists in the project, check against it too; off-brand content is slop even when no standard pattern matches.
 - Be direct. The user wants to know whether it reads as AI, not to feel good about the draft.

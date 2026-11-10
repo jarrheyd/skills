@@ -257,3 +257,21 @@ Trust:
 28. Placeholder business info: lorem ipsum, 555 numbers, example.com, Acme, John Doe (hook).
 29. No privacy policy. Check on any site that collects data.
 30. No terms and conditions. Check on any site that sells or signs people up.
+
+## Hallmark floor (2026-11-11)
+
+From Nutlope/hallmark (reel De2C0LADUkG, a top-10 design skills list). Run `sh ~/.claude/skills/deslop/scripts/sloplint.sh <page.html> --scope page` on any page before it ships; fix every FAIL, and fix or say why for every REFLEX. Checks, not hook blocks: a scan of 74,601 files in ~/Documents/code found `transition: all` in 898 and tracked caps in 793, mostly library code we do not own, so a write block would stop ordinary edits.
+
+1. Every color and font goes through a token at `:root`. No literal hex past the token block.
+2. Never `transition: all`. Never animate width, height, top, or left: use transform and opacity.
+3. `overflow-x: clip` on html and body, never `hidden`, never `100vw` widths.
+4. Image grid tracks use `minmax(0, 1fr)`; big heads carry `overflow-wrap: break-word; min-width: 0`.
+5. Every interactive element has `:focus-visible` and a pressed (`:active`) state.
+6. Labels, captions, table heads, tags, and nav links are the body face a step smaller, sentence case, no tracked capitals.
+7. No meta strings joined by middle dots, no arrows glued to link text.
+8. The hero's headline, one sentence, and main action fit at 1280 x 800 without scrolling.
+9. About 80 words on any one screen.
+10. Heading levels step one at a time; size a head with CSS, never with its level.
+11. Every page has a meta description.
+
+Proof run 11-11: the Agos releases page (`page/agos-releases.html`, built by `_meta/crews/keeper/agos-1528e8b9/status.mjs`) went from 9 FAIL, 1 REFLEX, 3 WARN to 0.
