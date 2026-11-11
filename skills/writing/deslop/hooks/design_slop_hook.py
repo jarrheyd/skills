@@ -77,6 +77,8 @@ TELLS = [
      "decorative blur blob or halo (blur-3xl) - AI background decoration; delete it"),
     (r"(?is)(?:conic|linear|radial)-gradient\((?:[^()]|\([^()]*\))*?(?:#f0f\b|#ff00ff|\bmagenta\b|\bfuchsia\b)(?:[^()]|\([^()]*\))*?(?:#0ff\b|#00ffff|\bcyan\b|\baqua\b)|(?:conic|linear|radial)-gradient\((?:[^()]|\([^()]*\))*?(?:#0ff\b|#00ffff|\bcyan\b|\baqua\b)(?:[^()]|\([^()]*\))*?(?:#f0f\b|#ff00ff|\bmagenta\b|\bfuchsia\b)",
      "iridescent rainbow gradient (magenta and cyan stops in one gradient) - the holographic 'thin film' AI render (reel DffEWqKhKWo); use a material with intent: grain, halftone, paper, a real photo"),
+    (r"\bfrom-(?:fuchsia|pink)-\d+\b[^\"'`\n]*?\b(?:via|to)-(?:cyan|sky)-\d+\b|\bfrom-(?:cyan|sky)-\d+\b[^\"'`\n]*?\b(?:via|to)-(?:fuchsia|pink)-\d+\b",
+     "iridescent rainbow gradient in Tailwind (from-fuchsia/pink to cyan/sky) - the holographic AI render; use a material with intent"),
     (r"(?i)\b(?:supercharge|turbocharge|unleash|revolutioni[sz]e|game[- ]chang(?:er|ing)|elevate your)\b",
      "AI launch-page copy ('supercharge your workflow') - say what it does in plain words"),
 ]

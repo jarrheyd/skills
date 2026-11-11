@@ -1,12 +1,22 @@
 #!/bin/sh
 # Static page check from Hallmark (github.com/Nutlope/hallmark @ 407fa68, MIT, vendored 11-11).
-# Runs on .html/.css/.jsx/.tsx/.vue/.svelte/.astro. Drops gate 20 (Hallmark's own CSS stamp, not ours)
-# and takes it out of the summary count too (11-11 fix: the count kept it, so a clean page read "1 FAIL").
-# --render is not available here: it needs a browser; use the design gate's screenshot step instead.
-# Exit 1 when any FAIL remains.
+# Runs on .html/.css/.jsx/.tsx/.vue/.svelte/.astro. --render is not available here: it needs a
+# browser; use the design gate's screenshot step instead. Exit 1 when any FAIL remains.
+#
+# Dropped from the lines and the counts:
+#   FAIL 20   Hallmark's own CSS stamp, not ours.
+#   FAIL 48   color literal outside tokens, and REFLEX 24b, off the 4px spacing scale.
+#             11-11 head-to-head on the Agos brand page, the InTown town page and the standards
+#             grill app: 43 of 66 FAILs and 80 of 87 REFLEXes were these two, none a real defect
+#             (mask #000, scrim rgba, our spacing is not on a 4px scale). SLOPLINT_ALL=1 keeps them.
+drop=' (FAIL 20|FAIL 48|REFLEX 24b) '
+[ "${SLOPLINT_ALL:-0}" = 1 ] && drop=' FAIL 20 '
 raw=$(node "$(dirname "$0")/vendor/hallmark-sloplint.mjs" "$@" 2>&1)
-dropped=$(printf '%s\n' "$raw" | grep -c ' FAIL 20 ')
-printf '%s\n' "$raw" | grep -v ' FAIL 20 ' | awk -v d="$dropped" '
-  /^sloplint: [0-9]+ FAIL/ { n = $2 - d; sub(/^sloplint: [0-9]+ FAIL/, "sloplint: " n " FAIL") }
+df=$(printf '%s\n' "$raw" | grep -E "$drop" | grep -c ' FAIL ')
+dr=$(printf '%s\n' "$raw" | grep -E "$drop" | grep -c ' REFLEX ')
+printf '%s\n' "$raw" | grep -Ev "$drop" | awk -v f="$df" -v r="$dr" '
+  /^sloplint: [0-9]+ FAIL, [0-9]+ REFLEX/ {
+    split($0, w, " "); nf = w[2] - f; nr = w[4] - r
+    sub(/^sloplint: [0-9]+ FAIL, [0-9]+ REFLEX/, "sloplint: " nf " FAIL, " nr " REFLEX") }
   { print }'
-printf '%s\n' "$raw" | grep ' FAIL ' | grep -qv ' FAIL 20 ' && exit 1 || exit 0
+printf '%s\n' "$raw" | grep ' FAIL ' | grep -Eqv "$drop" && exit 1 || exit 0

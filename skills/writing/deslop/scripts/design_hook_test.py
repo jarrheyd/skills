@@ -9,10 +9,13 @@ CASES = [
     (".hero{background:linear-gradient(180deg,#0b3d91,#1f4e8c)}", False),
     (".grain{background-image:url(noise.svg);background-color:#f4f4f2}", False),
     (".brand{color:magenta}.alt{color:cyan}", False),
+    ('<div className="bg-gradient-to-r from-fuchsia-500 via-white to-cyan-400" />', True),
+    ('<div className="bg-gradient-to-r from-cyan-400 to-pink-500" />', True),
+    ('<div className="bg-gradient-to-r from-sky-500 to-blue-700" /><p className="text-pink-600">x</p>', False),
 ]
 fail = 0
 for css, want in CASES:
-    data = json.dumps({"tool_name": "Write", "tool_input": {"file_path": "/tmp/x/site.css", "content": css}})
+    data = json.dumps({"tool_name": "Write", "tool_input": {"file_path": "/tmp/x/site.css" if css.startswith(".") else "/tmp/x/Hero.tsx", "content": css}})
     rc = subprocess.run([sys.executable, HOOK], input=data, capture_output=True, text=True,
                         env={**os.environ, "DISABLE_ANTI_SLOP_HOOK": "0"}).returncode
     if (rc == 2) != want:

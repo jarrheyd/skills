@@ -262,6 +262,8 @@ Trust:
 
 From Nutlope/hallmark (reel De2C0LADUkG, a top-10 design skills list). Run `sh ~/.claude/skills/deslop/scripts/sloplint.sh <page.html> --scope page` on any page before it ships; fix every FAIL, and fix or say why for every REFLEX. Checks, not hook blocks: a scan of 74,601 files in ~/Documents/code found `transition: all` in 898 and tracked caps in 793, mostly library code we do not own, so a write block would stop ordinary edits.
 
+The wrapper drops two gates by default (11-11 head-to-head on three of our pages): FAIL 48, a color literal outside tokens, and REFLEX 24b, spacing off a 4px scale. They made 43 of 66 FAILs and 80 of 87 REFLEXes with no real defect among them. `SLOPLINT_ALL=1` brings them back. Rule 1 below still holds for brand tokens; the gate just could not tell a mask `#000` or a photo scrim from a stray brand color. What it did catch that the hook cannot: content hidden at opacity 0 until a script runs, heroes sized in `vh`, disabled states shown by opacity alone, and mono labels.
+
 1. Every color and font goes through a token at `:root`. No literal hex past the token block.
 2. Never `transition: all`. Never animate width, height, top, or left: use transform and opacity.
 3. `overflow-x: clip` on html and body, never `hidden`, never `100vw` widths.
@@ -283,7 +285,7 @@ From Charles Liu's reel "22 Backgrounds to Make Designs Less Flat" (instagram.co
 Fits our rules, built in code or from a real photo: felt, paper, and speckled graphite textures; grain on a gradient; halftone; dithered images; stippled gradients; contour lines; blueprint grids; pixel mosaics; ASCII art; fluted glass and lens distortion as a CSS or shader effect over a real photo; water ripples and thermal gradients as shaders; real cloud sky, grass, landscape, and blurred photos; public-domain paintings with the source named.
 
 Clashes with our rules:
-- Iridescent shapes: the holographic "thin film" render is an AI default. The hook blocks a gradient with magenta and cyan stops (0 hits in 74,661 of our files, 11-11).
+- Iridescent shapes: the holographic "thin film" render is an AI default. The hook blocks a gradient with magenta and cyan stops, in CSS or as Tailwind `from-fuchsia`/`from-pink` with `to-cyan`/`to-sky` (0 hits in 74,661 of our files, 11-11; recheck 0 in 51,570 with dist and worktrees skipped).
 - Square dot grids: decoration with no information (Less is more). Use one only when it carries data or a real grid.
 - Any of these as an AI-generated image. Draw it in code or use a real photo (his rule 11-02).
 
