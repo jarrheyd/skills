@@ -15,8 +15,10 @@ raw=$(node "$(dirname "$0")/vendor/hallmark-sloplint.mjs" "$@" 2>&1)
 df=$(printf '%s\n' "$raw" | grep -E "$drop" | grep -c ' FAIL ')
 dr=$(printf '%s\n' "$raw" | grep -E "$drop" | grep -c ' REFLEX ')
 printf '%s\n' "$raw" | grep -Ev "$drop" | awk -v f="$df" -v r="$dr" '
-  /^sloplint: [0-9]+ FAIL, [0-9]+ REFLEX/ {
-    split($0, w, " "); nf = w[2] - f; nr = w[4] - r
-    sub(/^sloplint: [0-9]+ FAIL, [0-9]+ REFLEX/, "sloplint: " nf " FAIL, " nr " REFLEX") }
+  /^sloplint: [0-9]+ FAIL/ {
+    split($0, w, " "); nf = w[2] - f
+    sub(/^sloplint: [0-9]+ FAIL/, "sloplint: " nf " FAIL")
+    if (match($0, /, [0-9]+ REFLEX/)) { nr = substr($0, RSTART + 2, RLENGTH - 9) - r
+      sub(/, [0-9]+ REFLEX/, nr > 0 ? ", " nr " REFLEX" : "") } }
   { print }'
 printf '%s\n' "$raw" | grep ' FAIL ' | grep -Eqv "$drop" && exit 1 || exit 0
