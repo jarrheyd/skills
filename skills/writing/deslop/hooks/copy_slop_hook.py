@@ -19,6 +19,7 @@ try: __import__('sys').path.insert(0, __import__('os').path.expanduser('~/.claud
 except Exception: pass
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from shape_tells import check_shape_tells  # sentence-pair tells flagged 10-29
+from abstract_tells import check_abstract_tells  # abstract and clipped tells flagged 11-11
 from house import HOUSE  # the author's own taste; off on a shared install
 # File patterns to check
 PROSE_EXTENSIONS = {".md", ".mdx", ".txt", ".html", ".htm"}
@@ -1330,7 +1331,7 @@ def run_send_checks(body, mode):
         emdash = [(0, f"[BLOCK] em dash present ({body.count(EM_DASH)}x) - banned outright; use a hyphen, comma, or period")]
     if mode in ("chat", "typed"):
         return (check_hard_ban(body) + check_banned_phrases(body) + check_curly_quotes(body)
-                + check_middot_separator(body) + check_british_spelling(body) + check_shape_tells(body) + emdash)
+                + check_middot_separator(body) + check_british_spelling(body) + check_shape_tells(body) + check_abstract_tells(body) + emdash)
     blocks = (check_hard_ban(body) + check_banned_phrases(body) + check_curly_quotes(body)
               + check_british_spelling(body) + check_title_case_headings(body) + check_bold_overuse(body)
               + check_bold_lead_paragraph(body) + check_middot_separator(body)
@@ -1338,7 +1339,7 @@ def run_send_checks(body, mode):
               + check_structural_tics(body) + check_emoji_bullets(body)
               + check_uniform_sentences(body) + check_label_every_block(body)
               + check_stacked_short_sentences(body) + check_landing_closer(body)
-              + check_weak_phrases(body) + check_shape_tells(body) + emdash)
+              + check_weak_phrases(body) + check_shape_tells(body) + check_abstract_tells(body) + emdash)
     blocks += [(0, w) for w in check_word_density(body)]
     blocks += [(w[0], w[1]) if isinstance(w, tuple) else (0, w) for w in check_filler_transitions(body)]
     return blocks
@@ -1422,7 +1423,7 @@ def main():
     tics = (check_structural_tics(content) + check_emoji_bullets(content)
             + check_uniform_sentences(content) + check_label_every_block(content)
             + check_stacked_short_sentences(content) + check_landing_closer(content)
-            + check_thought_leadership_shape(content) + check_shape_tells(content))
+            + check_thought_leadership_shape(content) + check_shape_tells(content) + check_abstract_tells(content))
     # Everything blocks; there is no warn tier. Density, filler transitions, weak copulas,
     # -ing tails, wordy phrases and false ranges all block. Em dashes block on any occurrence.
     # Paragraph-length uniformity is deliberately not checked: it false-positives on every
