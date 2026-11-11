@@ -252,6 +252,15 @@ def hard_stops(body):
     return True
 
 
+def scrim(inner):
+    """One color fading to transparent is a photo scrim or edge fade, not decoration (11-11 h2h: Agos brand page)."""
+    if 'transparent' not in inner.lower():
+        return False
+    inner = re.sub(r"(?i)color-mix\(in \w+,\s*([^,]+?)\s+\d+%,\s*transparent\)", r"\1", inner)
+    colors = re.findall(r"(?i)#[0-9a-f]{3,8}\b|(?:rgb|hsl)a?\([^)]*\)|var\(--[\w-]+\)|\bcurrentColor\b|\b(?:black|white)\b", inner)
+    return len({c.lower().replace(' ', '') for c in colors}) <= 1
+
+
 def overgradient(content):
     content = re.sub(r"/\*[\s\S]*?\*/", '', content)
     n = 0
@@ -266,7 +275,7 @@ def overgradient(content):
             continue
         rule = content[content.rfind('{', 0, match.start()) + 1:content.find('}', end) if '}' in content[end:] else end]
         thin = any(0 < float(v) <= 4 for v in re.findall(r"(?i)(?:^|;)\s*(?:height|width)\s*:\s*((?:\d+(?:\.\d+)?|\.\d+))px\b", rule))
-        if thin or (depth == 0 and hard_stops(content[start:end - 1])):
+        if thin or (depth == 0 and hard_stops(content[start:end - 1])) or scrim(content[start:end - 1]):
             continue
         n += 1
     if n >= 4:

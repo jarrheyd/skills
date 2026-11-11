@@ -12,6 +12,8 @@ CASES = [
     ('<div className="bg-gradient-to-r from-fuchsia-500 via-white to-cyan-400" />', True),
     ('<div className="bg-gradient-to-r from-cyan-400 to-pink-500" />', True),
     ('<div className="bg-gradient-to-r from-sky-500 to-blue-700" /><p className="text-pink-600">x</p>', False),
+    ("".join(".s%d{background:linear-gradient(to top,transparent 8%%,#000 62%%)}" % i for i in range(5)), False),
+    (".a{background:linear-gradient(#f00,#00f)}.b{background:linear-gradient(#0f0,#ff0)}.c{background:radial-gradient(#123,#456)}.d{background:conic-gradient(red,#abc)}", True),
 ]
 fail = 0
 for css, want in CASES:
