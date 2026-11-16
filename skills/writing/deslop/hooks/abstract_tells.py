@@ -37,6 +37,10 @@ def check_do_you_get(text):
 
 FRAG = re.compile(r"^(?:[A-Z][a-z]+|\d[\w%$₱.,]*)\b[^,;:!?]*\.$")
 CHATTY = re.compile(r"(?i)\b(?:i|im|i'm|ra|pa|na|diba|haha\w*|ok|okay|sige\w*|yes|no|lol|thanks|ty)\b")
+# a status line or an instruction is plain, not a slogan (skill-sync 11-16: "Wrong code. 2 tries left."
+# and "Three failed on login. Fix the selector and rerun." blocked in the hook's own tests)
+STATUS = re.compile(r"(?i)\b(?:failed|passed|left|remaining|wrong|invalid|expired|missing|saved|sent|done|retry|rerun)\b")
+DO = re.compile(r"(?i)^(?:fix|run|rerun|try|retry|open|check|add|use|send|tap|reload|sign|update|restart|remove)\b")
 
 
 def check_clipped_pair(text):
@@ -52,7 +56,7 @@ def check_clipped_pair(text):
         for a, b in zip(sents, sents[1:]):
             wa, wb = len(a.split()), len(b.split())
             if 2 <= wa <= 5 and 2 <= wb <= 5 and FRAG.match(a) and FRAG.match(b) \
-                    and not CHATTY.search(a + " " + b):
+                    and not CHATTY.search(a + " " + b) and not STATUS.search(a + " " + b) and not DO.match(b):
                 v.append((ln, f"[BLOCK] clipped pair ('{a} {b}') - two bare five-word sentences read as a slogan; join them with what links them"))
                 break
     return v[:3]

@@ -20,6 +20,7 @@ Two hooks run on every Write, Edit and MultiEdit, one on artifacts. Every hit bl
 - `hooks/artifact_slop_hook.py` pulls the body out of an `Artifact` publish or a Drive connector `create_file` / `update_file` and runs both hooks on it. Those writes never touch the local filesystem, so without it they skip the gate.
 - `hooks/copy_slop_hook.py` also gates sends that never touch a file: email drafts and bodies, ticket and wiki comments, and chat-app messages (Discord, Telegram, Teams, iMessage). Chat gets a tells-only subset, since chat voice is lowercase and fragmented and the prose-shape checks misfire on it; email and comments get the full prose set. Wire it on the send tools in `settings.json`.
 - `hooks/bash_doc_gate.py` runs on Bash. A deck or Doc built by a script and pushed over REST never passes a Write hook, so it blocks a Slides, Docs or Drive write (batchUpdate, upload, POST/PATCH/PUT, a `push*.py` or `push*.mjs` script) unless `scripts/deslop_check.py` passed on a document in the last 45 minutes. It also runs the prose checks on a heredoc that writes a `.md`, `.txt` or `.html`.
+- `hooks/reply_slop_hook.py` scores every chat reply (Stop) with the chat checks and logs it to `~/.local/state/valley/reply-slop.jsonl`; the next prompt in that chat (UserPromptSubmit) is told what slipped. It never blocks, since the reply is already on screen. `reply_slop_hook.py report --days 7` gives the share of replies with a tell, for retro and the lab. Baseline 11-15: 9% of a week's replies, mostly em dashes.
 - `scripts/deslop_check.py FILE...` checks any file from the command line (`.html` has its tags stripped, source files give their strings). `--chat -` reads a chat draft from stdin; wire it into whatever saves drafts. A document pass writes the stamp the Bash gate reads; a chat pass does not.
 
 Bypass a session with `DISABLE_ANTI_SLOP_HOOK=1`. Exempt paths that repeat by design (ledgers, generated output, a vault's state files) with `DESLOP_SKIP_PATHS=_archive/,build/`. Hooks load at session start; a hook added mid-session protects the next session.
@@ -32,7 +33,7 @@ No house file yet: before the first rewrite or draft written as a person, build 
 
 Manual: `/deslop` or "run a slop check on this". For a full review use `agents/slop-detector.md`; for a rewrite use `agents/copy-humanizer.md`.
 
-The hook is the floor, never the whole job. A hook cannot see chat replies, and it cannot tell whether a draft sounds like the author. So before anything goes external, sample the author's last sends in the target channel, shape the draft to match, then run the manual review. A draft that clears the hook but does not sound like the author still needs the rewrite.
+The hook is the floor, never the whole job. The reply hook scores chat after the fact, and no hook can tell whether a draft sounds like the author. So before anything goes external, sample the author's last sends in the target channel, shape the draft to match, then run the manual review. A draft that clears the hook but does not sound like the author still needs the rewrite.
 
 ## What the copy hook blocks
 

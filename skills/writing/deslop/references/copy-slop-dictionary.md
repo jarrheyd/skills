@@ -521,3 +521,12 @@ Added to the hook:
 - Figurative words only: "quietly" plus a big verb (reshaped, shipped, took over), "unlock" plus an abstract noun (value, growth), "is carrying the whole X", "didn't land" about a reaction, "small X pile up".
 
 Literal uses pass: "if the APIs land dec 7", "the PR didn't land until Friday", "tickets pile up when a teammate is out", "its not on staging yet, its on dev".
+
+
+## Reel round 11-15 (jelitaayladiary, laurabelgray, okaashish)
+
+Three posts listing AI writing tells, 40 example lines in all. Before this round the hook caught 22 of them; 12 patterns added on 11-15 bring it to 34. Media and verbatim slides: `media/d1-*`, `d6-*`, `d7-*`.
+
+Now enforced: the "biggest surprise?" setup, the fake-out question ("The best stories in your emails? They're ..."), "And that? That's ...", "and somewhere along the way", "On a Tuesday." as a punchline, the owed-me-money and houseguest similes, "the ones that set us free", comment-section clones ("thanks for sharing this powerful reminder", "... really is essential, isn't it?"), "wasn't just about X, it was also about Y", and the chatbot offer closer ("if you want I can draft a more ... version").
+
+Left to review, never a hook: single words ("gentle", "shift", "deeply", "honestly" without the question mark), a plain list of three, and stacked one-line paragraphs (broetry, see `social-slop-patterns.md`). Laura Belgray's own caveat holds: none is a tell alone; the pile-up is. They false-fire on real writing as hooks.

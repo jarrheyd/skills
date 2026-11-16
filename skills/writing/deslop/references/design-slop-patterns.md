@@ -61,6 +61,8 @@ AI tools default to Inter, Roboto, Arial, or system-ui. These are the typographi
 - **Detection**: Using these fonts without brand justification
 - **The test**: "Did we CHOOSE this font, or did we just not change it?"
 - **Fix**: Choose a typeface that reflects the brand. Distinctive serif for editorial. Monospace for technical. Bold geometric for playful. The font IS the personality.
+- **Also AI picks (hook blocks, 11-15, a reel teardown):** Bricolage Grotesque, Instrument Sans, Space Mono. JetBrains Mono is on the list too, but a brand guide uses it, so it passes; outside that brand, pick a different mono.
+- **Where to look instead, by feel:** Swiss: ABC Diatype, TWK Lausanne, Switzer, Saans. Friendly: PP Mori, Aeonik, Degular, GT Walsheim. Some personality: Apfel Grotezk, ABC Favorit, Familjen Grotesk, ABC Monument Grotesk. Technical: ABC Diatype Mono, Söhne Mono, Commit Mono, Departure Mono. Free ones on tthe list: Switzer, Familjen Grotesk, IBM Plex Mono, Commit Mono, Departure Mono; the rest need a license.
 
 ### 9. Uniform Border Radius
 16px (rounded-2xl) on everything. Cards, buttons, inputs, modals, badges — all the same radius. AI applies one radius value globally because it's safe.
@@ -137,6 +139,7 @@ Regex-caught by `hooks/design_slop_hook.py` are marked (hook); the rest need a r
 - Terminal-window mockup as a hero prop (hook, best-effort).
 - Fake testimonials; no real product demos or screenshots (judgment).
 - Stock team photos and fake product shots (a generic dashboard on a laptop) in place of real people and real screens (judgment).
+- The generic centered hero: one centered headline, a one-line subhead, two buttons side by side, a glow or gradient behind it, and nothing from the product on screen (judgment; okaashish DfpfiZeDyL8, 11-15). Fix: lead with the product itself, a real screen, number or photo, and set the type on a grid.
 - Footer and nav links that go nowhere (`href="#"`, "About" with no page behind it) (judgment).
 - Missing TOS / privacy policy / skeleton loaders on a "real" product (judgment - real products have these).
 

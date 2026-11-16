@@ -163,7 +163,7 @@ def check_location_pitch(text):
 # end of the document etc - fix that systematically". His calls go to him as grill cards the turn the
 # material is made; his answer goes into the section it belongs to; what waits on others sits in the
 # timeline with an owner and a date. House rule.
-PARKED_OPEN = re.compile(r"(?im)^[ \t#*>-]*(?:still to decide|still to be decided|to be decided|open (?:questions|items|calls|decisions)|pending decisions|decisions pending|tbd|questions for (?:you|him|jarrhey))\b[^\n]{0,40}$")
+PARKED_OPEN = re.compile(r"(?im)^[ \t#*>-]*(?:still to decide|still to be decided|still open|to be decided|open (?:questions|items|calls|decisions)|pending decisions|decisions pending|tbd|questions for (?:you|him|jarrhey))\b[^\n]{0,40}$")
 
 
 def check_parked_open_items(text):
@@ -174,7 +174,28 @@ def check_parked_open_items(text):
             for m in PARKED_OPEN.finditer(text)]
 
 
+# Slogan titles and personified product lines on slides and docs. His note 11-11 on the TSH FAQ
+# deck: 'what do you mean we would put "One QR code, one page" huhuhu the cringe is so strong', and
+# 'some sentences are so hard to understand'. A title says the actual thing ("A QR code in the
+# building"), never a chant ("One X, one Y", "Search comes first") or a thing that waits or wants.
+# 11-12 'one person, many hands' got into the team-wide deck inside a <p> and a JS string: the chant is
+# any short standalone 'one X, one/many/every/all/no Y' (comma or period), on its own line, in a tag or in quotes.
+SLOGAN_ONE_ONE = re.compile(r"""(?im)(?:^[ \t#*>-]*(?:"[\w-]+":\s*")?|>\s*|["'`]\s*)(?:one|single)\s+[\w-]+(?:\s+[\w-]+)?[,.]\s*(?:one|single|many|every|all|no|zero|countless)\s+[\w-]+(?:\s+[\w-]+)?[.!]?(?=\s*["'`<]|"?,?[ \t]*$)""")
+SLOGAN_COMES_FIRST = re.compile(r'(?im)^[ \t#*>-]*(?:"[\w-]+":\s*")?[\w-]+(?:\s+[\w-]+){0,3}\s+comes?\s+first[.!]?"?,?[ \t]*$')
+PERSONIFIED = re.compile(r'(?im)^[ \t#*>-]*(?:"[\w-]+":\s*")?(?:a|an|the)\s+(?:chatbot|bot|feature|page|form|release|phase|build|plan|tool|system|app)\s+(?:waits|wants|loves|knows|asks)\b')
+
+
+def check_slogan_title(text):
+    """Chant titles ('One QR code, one page', 'Search comes first') and products that wait or want."""
+    out = []
+    for rx, why in ((SLOGAN_ONE_ONE, "'one X, one Y' chant"), (SLOGAN_COMES_FIRST, "'X comes first' slogan"),
+                    (PERSONIFIED, "a product that waits or wants")):
+        for m in rx.finditer(text):
+            out.append((text[:m.start()].count("\n") + 1, f"[BLOCK] slogan title, {why} ('{m.group(0).strip()}') - say the actual thing in plain words"))
+    return out
+
+
 def check_shape_tells(text):
     return (check_negation_flip(text) + check_mirrored_pair(text)
             + check_fragment_run(text) + check_concede_reveal(text) + check_self_grading(text)
-            + check_paperwork(text) + check_location_pitch(text) + check_parked_open_items(text))
+            + check_paperwork(text) + check_location_pitch(text) + check_parked_open_items(text) + check_slogan_title(text))

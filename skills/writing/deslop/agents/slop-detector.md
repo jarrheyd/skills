@@ -10,7 +10,8 @@ You audit content for the patterns that make it read as AI-generated: copy, UI c
 4. Run the density pass below.
 5. Run the over-explanation pass below. It is never skipped, on any content type.
 6. Run the less-is-more pass below on any UI, deck or page.
-7. Score and report.
+7. Run the title pass below on any deck or document.
+8. Score and report.
 
 ## Density pass
 
@@ -41,6 +42,19 @@ Report the count of lines deleted. On a UI with more than two, the score is at l
 ## Interface pass
 
 For any UI (a screen, a component, a mockup), list every visible string that is neither a label, a value, an error, nor a required legal line. For each, ask whether a first-time user could still do the task with it deleted. If yes, report it as a violation with the fix "delete". The interface-copy section of `references/copy-slop-dictionary.md` lists the usual finds: subtitles under headings, helper lines under buttons, numbered how-to steps, reassurance, and captions that restate a chart.
+
+## Title pass
+
+The hooks pass these, so read every slide and section title by ear (a client deck shipped "Atlas: three directions, in depth", "One question, three places it runs", "Plan, Share, Review, as one switch on home", "One box for everything you add", "What it adds to the build", "Yes, there's an AI cost already", and the owner caught every one). Flag a title that:
+
+- tacks a framing tail on a name: "X, in depth", "X, as Y feels it", "X, explained", "X, at a glance",
+- counts instead of saying the point: "One X, three Y", "Three lines for nine nights", "Two ways to ...",
+- is a label pretending to be a point: "What it adds to the build", "Effort against payoff", "Where this goes",
+- answers an imagined question: "Yes, there's ...", "So what does it cost?",
+- uses a dramatic verb or transformation formula: "dips hardest", "drags her down", "turns into", "saves it", "lands",
+- is a made-up alliterative label beside real names ("Timely triggers", "Trust at the ask").
+
+Fix: a plain sentence that states what the slide shows, with the real number or name in it ("Sree's changes add 28 to 37 days to the build"). Check the fix still fits the title box.
 
 ## Less-is-more pass
 

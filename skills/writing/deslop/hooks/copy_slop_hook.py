@@ -93,7 +93,7 @@ BANNED_PHRASES = [
     (r"(?i)\bnot\s+only\s+[^.!?\n]{1,60}?\bbut\s+also\b", "banned pattern: 'not only X but also Y' - an AI cadence; make the two points as two plain statements, or drop the frame"),
 
     # Aspirational fluff
-    (r"(?i)unlock\s+the\s+(?:power|potential)\s+of", "banned phrase: 'unlock the power/potential of' - say what it does"),
+    (r"(?i)unlock\s+the\s+(?:full\s+)?(?:power|potential)\s+of", "banned phrase: 'unlock the power/potential of' - say what it does"),
     (r"(?i)elevate\s+your\s+(?:workflow|experience|game|strategy)", "banned phrase: 'elevate your...' - be specific"),
     (r"(?i)revolutionize\s+the\s+way\s+you", "banned phrase: 'revolutionize the way you' - show, don't tell"),
     (r"(?i)seamlessly\s+integrat", "banned phrase: 'seamlessly integrate' - describe the integration"),
@@ -173,12 +173,29 @@ BANNED_PHRASES = [
     (r"(?i)\b(?:the\s+part|the\s+thing|what)\s+(?:nobody|no\s+one|no-one)\s+(?:talks?\s+about|will\s+(?:say|tell\s+you|admit)|says?|admits?|mentions?)\b", "fake secret: 'the part no one talks about' / 'no one will say out loud' - state the fact"),
     (r"(?i)\b(?:say|said|saying)\s+(?:this|it|that)?\s*out\s+loud\b", "fake secret: 'say it out loud' - drop the drumroll, say the thing"),
     (r"(?i)(?:^|[.!:]\s+)(?:and\s+)?honestly\?", "rhetorical drumroll: 'And honestly?' - cut it, write the sentence"),
+
+    # From the 11-15 reel round (jelitaayladiary DfuboRYEo_y, laurabelgray DfnlsJ6lK8L, okaashish DfpfiZeDyL8):
+    # their example lines that got past every check above
+    (r"(?i)(?:^|[.!:]\s+)(?:the\s+)?(?:biggest|hardest|weirdest|scariest|funniest|strangest|real|surprising)\s+(?:surprise|lesson|mistake|win|shift|change|part|thing)\?\s+\S",
+     "suspense-then-answer: 'The biggest surprise? ...' - drop the fake question, write the sentence"),
+    (r"^The\s+(?:\w+\s+){1,6}\w+\?\s+(?:They|It|That|This|You|We)\b",
+     "fake-out question: a statement dressed as a question ('The best stories in your emails? They're ...') - write the statement"),
+    (r"(?i)(?:^|[.!]\s+)(?:and\s+)?(?:that|this)\?\s+(?:that|this)(?:'s|\s+is)\b", "rhetorical drumroll: 'And that? That's ...' - cut the question, keep the sentence"),
+    (r"(?i)\band\s+somewhere\s+along\s+the\s+way\b", "storybook transition: 'and somewhere along the way' - say when it happened"),
+    (r"(?i)(?:^|[.!:]\s+)on\s+a\s+(?:mon|tues|wednes|thurs|fri|satur|sun)day\.\s*$", "try-hard punchline: 'On a Tuesday.' as its own sentence - cut it"),
+    (r"(?i)\blike\s+(?:it|they|she|he)\s+owed\s+(?:me|you|us|him|her|them)\s+money\b", "slick simile: 'like it owed me money' - say what happened"),
+    (r"(?i)\bshowed\s+up\s+like\s+an?\s+\w+\s+who\b", "slick simile: 'showed up like a houseguest who ...' - name the feeling plainly"),
+    (r"(?i)\bare\s+the\s+ones\s+that\s+set\s+(?:us|you|them)\s+free\b", "throw-pillow ending: 'the ones that set us free' - end on the last real point"),
+    (r"(?i)\bthanks\s+for\s+sharing\s+(?:this|that)\s+(?:powerful|important|great|beautiful|timely)\s+(?:reminder|post|insight|message)\b", "comment-section clone: 'thanks for sharing this powerful reminder' - say what you took from it"),
+    (r"(?i)\breally\s+is\s+(?:essential|everything|key|the\s+key)\b[^.?!]{0,60},\s+isn'?t\s+it\?", "comment-section clone: '... really is essential, isn't it?' - make the point or skip the comment"),
+    (r"(?i)\b(?:wasn'?t|isn'?t|is\s+not|was\s+not)\s+just\s+about\b[^.]{0,80}\b(?:it\s+(?:was|is)\s+also|but\s+also)\b", "not-just-X-but-also-Y: '... wasn't just about X, it was also about Y' - say the one thing that matters"),
+    (r"(?i)\bif\s+you\s+(?:want|'?d\s+like),?\s+i\s+can\s+(?:draft|write|make|create|turn|rework)\b[^.]{0,80}\b(?:version|post|draft)\b", "chatbot offer closer: 'if you want I can draft a more ... version' - leftover from the tool, cut it"),
     (r"(?i)(?:^|[.!]\s+)that'?s\s+(?:the\s+whole\s+(?:point|thing|game|trick)|the\s+point)\.\s*$", "mic-drop closer: 'That's the whole point.' - end on the last real point"),
     (r"(?i)\bthat'?s\s+it\.\s+that'?s\s+the\s+(?:post|tweet|thread|whole\s+thing)\b", "mic-drop closer: 'That's it. That's the post.' - end on the last real point"),
     (r"(?i)\b(?:the\s+secret\s+to|the\s+one\s+thing|the\s+real\s+reason)\b", "revelation hook: 'the secret to' / 'the one thing' / 'the real reason' - just say it"),
     (r"(?i)\bwhat\s+\w+(?:\s+\w+){0,3}\s+(?:actually|really)\s+(?:is|are|means?|does|do|looks?\s+like)\b",
      "big-reveal frame: 'what X actually is' - state what it is"),
-    (r"(?i)\b(?:changes?\s+everything|game[- ]chang|mind[- ]blowing|you\s+won'?t\s+believe|stop\s+scrolling|nobody\s+is\s+talking\s+about|this\s+is\s+huge|blew\s+my\s+mind)\b",
+    (r"(?i)\b(?:changes?\s+everything|game[- ]chang\w*|mind[- ]blowing|you\s+won'?t\s+believe|stop\s+scrolling|nobody\s+is\s+talking\s+about|this\s+is\s+huge|blew\s+my\s+mind)\b",
      "overhype: 'changes everything' / 'game-changer' / 'you won't believe' - the content should earn it; say the specific gain"),
     (r"(?i)\b(?:will|to|could|can)\s+revolutioni[sz]e\b|\brevolutioni[sz](?:es|ed|ing)\b", "overhype: 'will revolutionize' - say what actually changes"),
     (r"(?i)\b(?:fast|rapidly|ever|constantly)[- ]changing\s+(?:world|landscape|market|industry|environment|times)\b", "banned phrase: 'fast-changing world' - empty preamble"),
@@ -608,9 +625,25 @@ def check_banned_phrases(content):
     return violations
 
 
+def defined_terms(content):
+    """Flagged words the draft defines in plain words, so they are a coined term, not filler.
+    His rule 11-15: "coining terms can be better ... if we explain what we are coining".
+    Counts "I call that the meta harness", "we call it X", and "X means ..." / "X is what ..."."""
+    low = content.lower()
+    out = set()
+    for word in TIER1_WORDS + TIER2_WORDS:
+        w = re.escape(word)
+        if re.search(rf"\b(?:i|we|they|people)\s+call(?:ed)?\s+(?:that|this|it|them)?[^.\n]{{0,40}}\b{w}\b", low) or \
+           re.search(rf"\b{w}\b[^.\n]{{0,15}}\b(?:means|is what|is the name for)\b", low):
+            out.add(word)
+    return out
+
+
 def check_word_density(content):
-    """Check for AI-flagged words at excessive density. Returns list of warnings."""
+    """Check for AI-flagged words at excessive density. Returns list of warnings.
+    A word the draft defines (defined_terms) is a coined term and is not counted."""
     warnings = []
+    coined = defined_terms(content)
     words = content.lower().split()
     word_count = len(words)
 
@@ -621,12 +654,16 @@ def check_word_density(content):
 
     # Tier 1
     for word in TIER1_WORDS:
+        if word in coined:
+            continue
         count = sum(1 for w in words if w.strip(".,;:!?\"'()") == word)
         if count > TIER1_THRESHOLD * blocks_of_500:
             warnings.append(f"[DENSITY] '{word}' appears {count}x in {word_count} words - strong AI signal (Tier 1)")
 
     # Tier 2
     for word in TIER2_WORDS:
+        if word in coined:
+            continue
         count = sum(1 for w in words if w.strip(".,;:!?\"'()") == word)
         if count > TIER2_THRESHOLD * blocks_of_500:
             warnings.append(f"[DENSITY] '{word}' appears {count}x in {word_count} words - moderate AI signal (Tier 2)")
@@ -1209,6 +1246,32 @@ def _short_tool_name(tool_name):
 
 
 BROWSER_NAME_HINTS = ("chrome", "browser", "playwright")
+# Living docs and Drive docs (11-13: Claude Docs batch/update/create passed every hook, so docs
+# he opened were full of tells). Their copy sits in markdown/text strings nested anywhere.
+DOC_NAME_HINTS = ("claude_docs", "google_drive", "gdrive", "google_docs", "google_slides")
+DOC_TEXT_KEYS = ("markdown", "text", "content", "body", "title", "name", "intent")
+DOC_TAG = re.compile(r"<\?claude[^>]*\?>")
+
+
+def doc_text(tool_input):
+    """Every human-readable string in a doc write payload, block tags stripped."""
+    out = []
+
+    def walk(node, key=None):
+        if isinstance(node, str):
+            if key in DOC_TEXT_KEYS or key is None:
+                t = DOC_TAG.sub("", node).strip()
+                if len(t.split()) >= 3:
+                    out.append(t)
+        elif isinstance(node, dict):
+            for k, v in node.items():
+                walk(v, k)
+        elif isinstance(node, list):
+            for v in node:
+                walk(v, key)
+
+    walk(tool_input.get("payload") if isinstance(tool_input.get("payload"), str) else tool_input, None if isinstance(tool_input.get("payload"), str) else "_root")
+    return "\n\n".join(out)
 TYPED_MIN_WORDS = 8  # shorter than this is a search term, a label or a form value
 
 
@@ -1246,6 +1309,11 @@ def classify_send(tool_name, tool_input):
     # passes a file write or a send tool, so slide copy reached him unchecked.
     if any(h in name for h in BROWSER_NAME_HINTS):
         return "typed" if typed_text(tool_input) else None
+
+    if any(h in name for h in DOC_NAME_HINTS):
+        if any(v in short for v in ("batch", "create", "update", "insert", "write", "append", "replace")):
+            return "doc"
+        return None
 
     # Chat apps first: match the server segment, since send_message is shared with email.
     if any(h in name for h in CHAT_NAME_HINTS):
@@ -1363,10 +1431,11 @@ def main():
     send_mode = classify_send(tool_name, tool_input)
     if send_mode:
         body = (typed_text(tool_input) if send_mode == "typed"
+                else doc_text(tool_input) if send_mode == "doc"
                 else extract_send_body(tool_input, include_subject=(send_mode == "prose")))
         if not body.strip():
             sys.exit(0)
-        blocks = run_send_checks(body, send_mode)
+        blocks = run_send_checks(body, "prose" if send_mode == "doc" else send_mode)
         if blocks:
             label = _short_tool_name(tool_name)
             parts = [f"AI Slop BLOCKED: {len(blocks)} pattern(s) in {label} ({send_mode} send):\n"]
