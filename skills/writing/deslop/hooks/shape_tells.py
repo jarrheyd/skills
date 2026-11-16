@@ -182,6 +182,9 @@ def check_parked_open_items(text):
 # any short standalone 'one X, one/many/every/all/no Y' (comma or period), on its own line, in a tag or in quotes.
 SLOGAN_ONE_ONE = re.compile(r"""(?im)(?:^[ \t#*>-]*(?:"[\w-]+":\s*")?|>\s*|["'`]\s*)(?:one|single)\s+[\w-]+(?:\s+[\w-]+)?[,.]\s*(?:one|single|many|every|all|no|zero|countless)\s+[\w-]+(?:\s+[\w-]+)?[.!]?(?=\s*["'`<]|"?,?[ \t]*$)""")
 SLOGAN_COMES_FIRST = re.compile(r'(?im)^[ \t#*>-]*(?:"[\w-]+":\s*")?[\w-]+(?:\s+[\w-]+){0,3}\s+comes?\s+first[.!]?"?,?[ \t]*$')
+# 11-16 owner note on a client deck: a title such as "Where it is going, and what we build next" is slop,
+# "phrase 1, phrase 2". A title line made of two wh-clauses joined by ", and".
+WH_PAIR = re.compile(r'(?im)^[ \t#*>-]*(?:where|what|how|why|who|when)\b[^,\n?]{2,40},\s+and\s+(?:where|what|how|why|who|when)\b[^,\n?]{2,40}[.:]?[ \t]*$')
 PERSONIFIED = re.compile(r'(?im)^[ \t#*>-]*(?:"[\w-]+":\s*")?(?:a|an|the)\s+(?:chatbot|bot|feature|page|form|release|phase|build|plan|tool|system|app)\s+(?:waits|wants|loves|knows|asks)\b')
 
 
@@ -189,7 +192,8 @@ def check_slogan_title(text):
     """Chant titles ('One QR code, one page', 'Search comes first') and products that wait or want."""
     out = []
     for rx, why in ((SLOGAN_ONE_ONE, "'one X, one Y' chant"), (SLOGAN_COMES_FIRST, "'X comes first' slogan"),
-                    (PERSONIFIED, "a product that waits or wants")):
+                    (PERSONIFIED, "a product that waits or wants"),
+                    (WH_PAIR, "two wh-clauses paired as a title")):
         for m in rx.finditer(text):
             out.append((text[:m.start()].count("\n") + 1, f"[BLOCK] slogan title, {why} ('{m.group(0).strip()}') - say the actual thing in plain words"))
     return out
