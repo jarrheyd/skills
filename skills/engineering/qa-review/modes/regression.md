@@ -35,3 +35,7 @@ A regression must not pollute the dashboard the team reads. Before the first run
 ## Coverage upkeep (why QA reviews, not writes)
 
 Each run's gap analysis (from `audit.md`, rule 8) lists screens no flow visits and branches with no unhappy-path flow. Add flows to close real gaps so the suite stays complete. QA reviews the matrix and the gaps, and signs off. They no longer hand-author cases.
+
+## Ship check
+
+Before the verdict, run `node <skill>/scripts/ship-check.mjs --repo <repo>` (add `--domain` when the app sends email, `--audit` for the dependency audit). Any FAIL makes the verdict NOT READY. Put every WARN and every "Needs a person" line in the verdict, each marked confirmed or open.

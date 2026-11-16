@@ -40,3 +40,7 @@ This rebuild replaces the one the runner made, so open it again: `scripts/open-r
 - NO-GO: name each open CRASH and DEFECT case and each blocking product finding. What must change, nothing else.
 
 Never greenlight with a red flow "explained away" in prose. A CRASH or DEFECT is fixed in the app first. A FLOW-ROT is repaired and rerun so the final report has no unclassified reds. An ENV failure is retried, never counted against the app.
+
+## Ship check
+
+Before the verdict, run `node <skill>/scripts/ship-check.mjs --repo <repo>` (add `--domain` when the app sends email, `--audit` for the dependency audit). Any FAIL makes the verdict NOT READY. Put every WARN and every "Needs a person" line in the verdict, each marked confirmed or open.
