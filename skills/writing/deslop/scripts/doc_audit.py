@@ -205,6 +205,22 @@ def main(argv):
     colon = [(i, h) for i, h in heads if re.match(r"^[^:]{2,40}: \S", h)]
     if len(colon) >= 3:
         hits.append((0, f"'Label: subtitle' headline on {len(colon)} slides ({', '.join(str(i) for i, _ in colon)}): write each headline as one plain sentence"))
+    # Real question: does any line read as a "phrase, phrase" fragment instead of a sentence?
+    # He called it out 3+ times on 11-17 (client deck) after it sat in the taste rules unchecked.
+    # Heuristic: a short line with no end punctuation split by one comma into two short noun bits
+    # ("Anna, mornings", "The home, day one to week three"), or a 1-3 word label closed by a
+    # period then a sentence ("Week one. She only talks"). Times like "Day 2, 8:15 pm" pass.
+    for i, lines, _ in pages:
+        for l in lines:
+            if l in cells:
+                continue
+            parts = l.split(", ")
+            if (len(parts) == 2 and not re.search(r"[.!?]$", l) and len(l.split()) <= 8
+                    and all(1 <= len(p.split()) <= 5 for p in parts)
+                    and not re.search(r"\d(:\d\d)?\s?(am|pm)\b", l, re.I)):
+                hits.append((i, f"'phrase, phrase' fragment: \"{l}\": write it as one plain sentence"))
+            elif re.match(r"^[A-Z][\w']*(?: [\w']+){0,2}\. [A-Z]", l):
+                hits.append((i, f"label-period fragment: \"{l[:60]}\": fold the label into the sentence"))
     openers = {}
     for i, lines, _ in pages:
         for l in lines:

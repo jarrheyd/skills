@@ -221,6 +221,18 @@ From Charles Liu's reel "20 Ways to Unslop AI Designs" (instagram.com/reel/DfcnA
 19. Add loading states: a skeleton in the shape of the real content, never a blank area or a lone spinner (Missing States).
 20. Animate useful feedback: the press, the add, the save. Motion confirms an action and never decorates (see the review-animations skill).
 
+## Ten small tips (2026-11-16)
+
+From reel instagram.com/reel/DfxOhZmyLXz. Four were already rules: nested radius (Unslop 14), one icon stroke (Unslop 12), blur on a swap (emil-design-eng, "Use blur to mask imperfect transitions"), and dark mode depth (impeccable colorize). New:
+
+1. Borders as alpha, not solid hex, so they sit on any background: `border: 1px solid rgb(0 0 0 / .12)`. Keep alpha at .1 or above; the hook blocks .08 and below as the invisible AI outline.
+2. Pick and step colors in OKLCH, not HSL. Equal lightness numbers look equally bright in OKLCH. In HSL, yellow at 50% looks far brighter than blue at 50%.
+3. A gradient that goes grey in the middle: interpolate in OKLCH, `linear-gradient(in oklch, #f05, #0af)`.
+4. Match the icon stroke to the text weight beside it: about 1.5 px next to regular text, 2 px next to semibold.
+5. Fade a scrolling row out at its edges with a mask instead of cutting it off: `mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 32px), transparent)`.
+6. Full-height on phones: `100dvh`, not `100vh` (hook).
+7. A product shot on a white background over a tinted surface: `mix-blend-mode: multiply` drops the white box. Only on light surfaces; on dark it turns the photo muddy.
+
 ## 30 signs a site was vibecoded (2026-11-08)
 
 From Niki Aroca's reel "30 reasons your site looks vibecoded" (instagram.com/reel/DfX3LIIIvub). "Hook" means the write hook blocks it. "Check" means a reviewer looks for it, because a script cannot see it in one file.

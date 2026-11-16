@@ -755,11 +755,18 @@ def check_bold_lead_paragraph(content):
         r"\*\*[^*\n]{2,70}\*\*\.\s+[A-Z0-9]",   # **Title**. Body
         r"<strong[^>]*>[^<]{2,70}\.</strong>\s+[A-Z0-9]",   # <strong>Title.</strong> Body
         r"<strong[^>]*>[^<]{2,70}</strong>\.\s+[A-Z0-9]",   # <strong>Title</strong>. Body
+        # <b> too: Google Doc pushes write <b>, and "<b>Who accepts the offers.</b> The one BnK person..."
+        # went out in the BnK marketplace doc 11-17 ("i never do 'bold phrase. supporting sentences'")
+        r"<b>[^<]{2,70}\.</b>\s+[A-Z0-9]",
+        r"<b>[^<]{2,70}</b>\.\s+[A-Z0-9]",
+        # bold-colon leads in HTML deliverables: he writes "bold phrase - supporting", never "Title: body"
+        r"<(?:b|strong)[^>]*>[^<]{2,70}:</(?:b|strong)>\s+[A-Z0-9]",
+        r"<(?:b|strong)[^>]*>[^<]{2,70}</(?:b|strong)>:\s+[A-Z0-9]",
     ]
     for i, line in enumerate(content.split("\n"), 1):
         for pat in patterns:
             if re.search(pat, line):
-                violations.append((i, "[BLOCK] bold-lead paragraph ('**Title.** then body') - an AI tell; drop the bold pseudo-title, just write the sentence"))
+                violations.append((i, "[BLOCK] bold-lead paragraph ('**Title.** then body') - an AI tell; he writes 'bold phrase - supporting words' (a spaced hyphen), or drop the bold and just write the sentence"))
                 break
     return violations
 
@@ -957,6 +964,29 @@ def check_thought_leadership_shape(content):
                     and re.search(r"(?i)\b(?:got|gets|became|went|i\s+got)\b", m.group(1)):
                 violations.append((line_of(sn), "[BLOCK] balanced reversal ('" + sn[:45] + "') - a contrast built for rhythm; say what happened with the real detail"))
     return violations
+
+
+# StoryScope (arXiv 2604.03136, reel DaWHIQCPmLM 11-16): AI writes every feeling as a body part.
+# Real question: "does this read like a person said what they felt?" This only sees the stock
+# phrases; the slop-detector judges paraphrased ones.
+_BODY = r"(?:throat|chest|stomach|gut|jaw|heart|breath|shoulders|fists?|pulse|spine)"
+_BODY_VERB = (r"(?:tighten(?:ed|s)?|clench(?:ed|es)?|drop(?:ped|s)?|sank|sinks?|knott?(?:ed|s)?|"
+              r"caught|catch(?:es)?|hitch(?:ed|es)?|pound(?:ed|ing|s)?|rac(?:ed|ing|es)|"
+              r"went cold|turned to ice|ran cold|stiffen(?:ed|s)?|fluttered|lurched|seized)")
+_BODY_FEELING = re.compile(
+    r"(?i)\b(?:my|his|her|their|your|our)\s+" + _BODY + r"\s+" + _BODY_VERB + r"\b"
+    r"|\b(?:a\s+)?(?:knot|pit|lump)\s+in\s+(?:my|his|her|their|your|the)\s+(?:stomach|throat|gut)\b"
+    r"|\bcold\s+(?:hands|sweat)\b|\bshiver\s+(?:ran|went)\s+down\b|\bheart\s+(?:sank|skipped)\b")
+
+
+def check_body_feelings(content):
+    """BLOCK: a feeling written as a stock body sensation ('my chest tightened')."""
+    out = []
+    for i, line in enumerate(content.split("\n"), 1):
+        m = _BODY_FEELING.search(line)
+        if m and not line.strip().startswith(("```", "|", "<!--")):
+            out.append((i, "[BLOCK] feeling as a body part ('" + m.group(0) + "') - say the feeling plainly ('i was nervous') or what you did about it"))
+    return out
 
 
 def check_structural_tics(content):
@@ -1492,7 +1522,8 @@ def main():
     tics = (check_structural_tics(content) + check_emoji_bullets(content)
             + check_uniform_sentences(content) + check_label_every_block(content)
             + check_stacked_short_sentences(content) + check_landing_closer(content)
-            + check_thought_leadership_shape(content) + check_shape_tells(content) + check_abstract_tells(content))
+            + check_thought_leadership_shape(content) + check_shape_tells(content) + check_abstract_tells(content)
+            + check_body_feelings(content))
     # Everything blocks; there is no warn tier. Density, filler transitions, weak copulas,
     # -ing tails, wordy phrases and false ranges all block. Em dashes block on any occurrence.
     # Paragraph-length uniformity is deliberately not checked: it false-positives on every

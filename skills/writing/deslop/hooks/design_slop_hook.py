@@ -53,6 +53,10 @@ TELLS = [
      "the generic AI shadow rgba(0,0,0,0.1) - use a real, brand-derived shadow or none"),
     (r"(?i)border\s*:\s*1px\s+solid\s+rgba\([^)]*,\s*0?\.0[0-8]\s*\)",
      "ultra-faint hairline card border (rgba alpha <= .08) - the invisible AI card outline"),
+    # reel DfxOhZmyLXz 11-16. Real question: "does the full-height block fit the phone screen?"
+    # 100vh is taller than the visible area in mobile Safari; a 100dvh line in the same rule passes.
+    (r"(?i)(?<![\w-])(?:min-|max-)?height\s*:\s*100vh\s*(?:!important\s*)?[;}](?![^{}]*100dvh)",
+     "height: 100vh - in mobile Safari it runs under the browser bar; use 100dvh (keep 100vh one line above as a fallback)"),
     (r"(?i)filter\s*:\s*blur\(\s*[2-9]\dpx",
      "decorative blur blob (filter: blur >= 20px) - AI background decoration; delete it"),
     (r"(?i)font-family\s*:[^;{}]*\b(?:Inter|Geist|Space\s+Grotesk|Bricolage\s+Grotesque|Instrument\s+Sans|Space\s+Mono)\b",

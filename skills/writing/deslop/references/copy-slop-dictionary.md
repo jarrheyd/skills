@@ -510,6 +510,13 @@ Found when an essay and LinkedIn drafts passed every check above and still read 
 - Corrective framing (new mid-2026). "rather than", "does not establish", "should not be confused with". Wikipedia notes these were near unheard-of before July 2026. Fine once; a tell when it sets up the thesis.
 - No lived detail. Since 2026-07-27 LinkedIn's slop classifier pushes down posts with no concrete detail or lived experience, and posts with concrete detail gained about 21% reach (magicpost.in). Lived detail means a place, a time of day, who was there, what he actually typed, what he got wrong.
 
+## Story tells (2026-11-16, reel DaWHIQCPmLM, StoryScope arXiv 2604.03136)
+The study behind deslop part 2 (e3, e4). Three tells it measured on AI stories, and the one that is ours because we run on Claude.
+- Feeling as a body part. "My chest tightened", "a knot in my stomach", "her heart sank". Humans say they were sad and move on. (hook: block, `check_body_feelings`)
+- Moral spelled out. The model states what the story meant 77% of the time, humans 52%. Same family as forced parable and the "So ..." paragraph. Fix: end on the last thing that happened. (judgment)
+- Everything resolves. 79% of AI stories have no subplot. See "Everything resolved" above. (judgment)
+- Claude's flat tension. Claude tells a fire and the weather in the same calm voice, and the stakes never climb. In our drafts it shows up as a problem, a delay and a win all written in one level tone. Fix: let the bad part sound bad ("this broke twice and i was annoyed"), and put the worst moment where it happened, not smoothed into a summary. (judgment, slop-detector)
+
 ## Red-flag phrases (2026-11-08, carousel DfQcCnSj3ns)
 Source: the "Phrases & words that are my AI RED FLAGS" carousel. Already caught before this pass: "Here's what most people miss", "No X. No Y. Just Z.", "The best part?", "The truth?", stacked one-word fragments, "Read that again."
 

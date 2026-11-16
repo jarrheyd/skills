@@ -199,7 +199,34 @@ def check_slogan_title(text):
     return out
 
 
+# 11-17 his note on a client deck: "so many AI slop like \"phrase, phrase\" this is like the 3rd time
+# im calling it out". Real question: does a line stand as two noun bits split by a comma instead of a
+# sentence ("Anna, mornings", "People, day one", "The home, day one to week three")? The deck audit
+# (doc_audit.py) caught it only on Slides pushes; this catches it on every write.
+PAIR_SKIP = re.compile(r"(?i)^(?:hi|hello|hey|thanks|thank you|ok|okay|yes|no|sure|sorry|dear|best|cheers|regards|sincerely|i|we|you|they|he|she|it|i'm|we're|it's|how|what|where|why|who|when)\b")
+
+
+def check_phrase_pair(text):
+    out = []
+    for ln, line in enumerate(text.split("\n"), 1):
+        l = re.sub(r"^[ \t]*(?:#{1,6}\s+|[-*>]\s+|\d+[.)]\s+)?", "", line).strip().strip("*_").strip()
+        if not l or not l[0].isupper() or PAIR_SKIP.match(l) or re.search(r"[.!?;:|`{}()\[\]=<>/\\\"]", l):
+            continue
+        parts = l.split(", ")
+        # a schedule gloss is a time, not a second noun bit ("Migration, in three weeks"; same exception as the heading-comma rule)
+        if re.search(r",\s+in\s+(?:a|an|one|two|three|four|five|six|seven|eight|nine|ten|\d+)\s+(?:second|minute|hour|day|week|month|year|quarter)s?\b", l, re.I):
+            continue
+        # 11-22: "SAQ A, other fixes" heads a list in his own send to Rei; "X, other Y" is his
+        if (len(parts) == 2 and len(l.split()) <= 8 and not re.match(r"other\s", parts[1]) and all(1 <= len(p.split()) <= 5 for p in parts)
+                and not re.search(r"(?i)\b(and|or|but|so|then|is|are|was|were|has|have|will|can)\b|n't\b|\d", l)
+                and not re.search(r"\d(:\d\d)?\s?(am|pm)\b|\d{4}", l, re.I)
+                and not all(re.fullmatch(r"[\w'-]*[A-Z][\w'-]*", p) for p in parts)):
+            out.append((ln, f"[BLOCK] 'phrase, phrase' fragment ('{l}') - write it as one plain sentence"))
+    return out
+
+
+
 def check_shape_tells(text):
     return (check_negation_flip(text) + check_mirrored_pair(text)
             + check_fragment_run(text) + check_concede_reveal(text) + check_self_grading(text)
-            + check_paperwork(text) + check_location_pitch(text) + check_parked_open_items(text) + check_slogan_title(text))
+            + check_paperwork(text) + check_location_pitch(text) + check_parked_open_items(text) + check_slogan_title(text) + check_phrase_pair(text))

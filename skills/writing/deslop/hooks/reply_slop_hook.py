@@ -92,7 +92,11 @@ def prompt(ev):
         return
     if not last or not last.get("hits"):
         return
-    msg = ("Your last reply to him slipped past the deslop chat check: "
+    # 11-20 OS opt: em dash was still 1.3% of replies (172 in 7d), repeating up to 8x in one chat after
+    # the generic note; name the swap outright when it is the slip.
+    dash = any("em dash" in h for h in last["hits"])
+    msg = (("Em dash again in your last reply: type a plain ' - ' (space hyphen space) or a comma, never the long dash. " if dash else "")
+           + "Your last reply to him slipped past the deslop chat check: "
            + "; ".join(h.split(" - ")[0] for h in last["hits"][:6])
            + ". Keep this reply clean (plain hyphen, no middot, American spelling, no banned frames).")
     print(json.dumps({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": msg}}))

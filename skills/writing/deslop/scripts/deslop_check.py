@@ -35,6 +35,9 @@ def text_of(path):
     ext = os.path.splitext(path)[1].lower()
     if ext in (".html", ".htm"):
         raw = re.sub(r"(?is)<(script|style)\b.*?</\1>", " ", raw)
+        # keep bold as ** so the bold-lead checks still see it after the tags go (11-17: "<b>Who accepts
+        # the offers.</b> The one BnK person..." passed as clean because the strip ate the <b>)
+        raw = re.sub(r"(?is)<(b|strong)\b[^>]*>(.*?)</\1>", lambda m: "**" + re.sub(r"<[^>]+>", "", m.group(2)) + "**", raw)
         raw = re.sub(r"(?i)<br\s*/?>|</(p|div|h\d|li|section)>", "\n", raw)
         raw = html.unescape(re.sub(r"<[^>]+>", " ", raw))
         raw = "\n".join(re.sub(r"[ \t]+", " ", l).strip() for l in raw.split("\n"))
@@ -47,7 +50,17 @@ def text_of(path):
 def check(text, chat):
     if chat:
         return H.run_send_checks(text, "chat")
-    return H.run_send_checks(text, "prose") + H.check_interface_narration(text)
+    return H.run_send_checks(text, "prose") + H.check_interface_narration(text) + bold_colon_leads(text)
+
+
+# a deliverable never opens a line with "**Title:** body" either: he writes "bold phrase - supporting
+# words" (his 11-17). Here only, not in the Write hook: memory files keep their **Why:** lines.
+def bold_colon_leads(text):
+    out = []
+    for i, line in enumerate(text.split("\n"), 1):
+        if re.search(r"^\s*(?:[-*]\s+)?\*\*[^*\n]{2,70}(?::\*\*|\*\*:)\s+[A-Za-z0-9]", line):
+            out.append((i, "[BLOCK] bold-colon lead ('**Title:** body') - he writes 'bold phrase - supporting words' with a spaced hyphen"))
+    return out
 
 
 def main(argv):
