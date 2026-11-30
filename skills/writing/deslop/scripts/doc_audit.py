@@ -26,6 +26,9 @@ import urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "hooks"))
 import copy_slop_hook as H  # noqa: E402
+from look_rules import is_cream, text_heavy  # noqa: E402
+
+LAST = {}
 
 STAMPS = os.path.expanduser("~/.claude/deslop-stamps.jsonl")
 
@@ -59,6 +62,7 @@ def runs(el):
 
 def slides_text(fid, tok):
     p = get(f"https://slides.googleapis.com/v1/presentations/{fid}", tok)
+    LAST["slides"] = p
     pages = []
     for i, s in enumerate(p.get("slides", []), 1):
         els = sorted(s.get("pageElements", []), key=lambda e: (e.get("transform", {}).get("translateY", 0), e.get("transform", {}).get("translateX", 0)))
@@ -71,6 +75,57 @@ def slides_text(fid, tok):
         nt = "".join("".join(runs(e)) for e in notes).strip()
         pages.append((i, lines, nt))
     return p.get("title", ""), pages, slide_fonts(p), set()
+
+
+def _rgb(fill):
+    c = (fill or {}).get("solidFill", {}).get("color", {}).get("rgbColor")
+    if c is None:
+        return None
+    return tuple(round(c.get(k, 0) * 255) for k in ("red", "green", "blue"))
+
+
+def _area(e):
+    t, z = e.get("transform", {}), e.get("size", {})
+    return abs(z.get("width", {}).get("magnitude", 0) * t.get("scaleX", 1)) * abs(z.get("height", {}).get("magnitude", 0) * t.get("scaleY", 1))
+
+
+def look_hits(p):
+    """Looks he has turned down, read off the deck JSON (look_rules.py has the why).
+    A cream page background (own, layout or master) or a shape covering most of the slide in cream;
+    a slide with more than 70 words and no picture, chart, or video smaller than the whole slide."""
+    W = p.get("pageSize", {}).get("width", {}).get("magnitude", 1)
+    H_ = p.get("pageSize", {}).get("height", {}).get("magnitude", 1)
+    full = W * H_
+    pages = {x["objectId"]: x for x in p.get("layouts", []) + p.get("masters", [])}
+    hits = []
+
+    def bg(page):
+        while page:
+            f = page.get("pageProperties", {}).get("pageBackgroundFill")
+            if f and f.get("propertyState", "RENDERED") != "INHERIT" and _rgb(f):
+                return _rgb(f)
+            nxt = page.get("slideProperties", {}).get("layoutObjectId") or page.get("layoutProperties", {}).get("masterObjectId")
+            page = pages.get(nxt)
+        return None
+
+    def flat(els):
+        for e in els:
+            yield e
+            yield from flat(e.get("elementGroup", {}).get("children", []))
+
+    for i, s in enumerate(p.get("slides", []), 1):
+        if s.get("slideProperties", {}).get("isSkipped"):
+            continue
+        els = list(flat(s.get("pageElements", [])))
+        c = bg(s)
+        big = [_rgb(e.get("shape", {}).get("shapeProperties", {}).get("shapeBackgroundFill")) for e in els if _area(e) >= 0.6 * full]
+        if (c and is_cream(*c)) or any(b and is_cream(*b) for b in big):
+            hits.append((i, "cream slide background: he has turned down cream backgrounds; use the brand's own surface"))
+        words = sum(len("".join(runs(e)).split()) for e in s.get("pageElements", []))
+        visual = any(("image" in e or "video" in e or "sheetsChart" in e) and _area(e) < 0.9 * full for e in els)
+        if text_heavy(words, visual):
+            hits.append((i, f"{words} words and nothing to look at: he asks for visual slides (11-20 'tooo wordy', 11-23 'more visual'); cut the words or show the thing"))
+    return hits
 
 
 def slide_fonts(p):
@@ -192,6 +247,8 @@ def main(argv):
         print(f"could not read {fid}: {e}", file=sys.stderr)
         return 1
     hits = [] if "--template-font" in argv else font_hits(fonts)
+    if "slides" in LAST:
+        hits += look_hits(LAST["slides"])
     alltext = []
     for i, lines, notes in pages:
         body = "\n".join(lines)

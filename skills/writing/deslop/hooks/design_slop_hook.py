@@ -21,6 +21,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from house import HOUSE  # noqa: E402
+from look_rules import cream_hits  # noqa: E402
 try: __import__('sys').path.insert(0, __import__('os').path.expanduser('~/.claude/hooks')); __import__('hooklog').install('design_slop')  # fire log for the experiments (10-26)
 except Exception: pass
 
@@ -319,6 +320,7 @@ def main():
     hits += overgradient(content)
     hits += eyebrow(content)
     hits += catalog_tells(content, fp)
+    hits += cream_hits(content)
 
     if hits:
         parts = [f"Design AI-Slop BLOCKED - {len(hits)} tell(s) in {os.path.basename(fp)}:\n"]

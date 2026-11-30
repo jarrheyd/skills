@@ -17,6 +17,19 @@ CASES = [
     (".hero{min-height:100vh}", True),
     (".hero{min-height:100vh;min-height:100dvh}", False),
     (".hero{height:100dvh}", False),
+    # cream backgrounds, his 11-22 "Can we not have a cream background?"
+    ("body{background:#FAF7F0}", True),
+    (":root{--bg:#f5f1e8;--ink:#1a1a1a}", True),
+    (".page{background-color:rgb(253, 246, 227)}", True),
+    ("main{background:ivory}", True),
+    ('<main className="min-h-dvh bg-amber-50" />', True),
+    ('<main className="bg-[#FFF8E7]" />', True),
+    ("body{background:#ffffff}", False),
+    ("body{background:#f4f4f2}", False),
+    ("body{background:#f5f7fa}", False),
+    (".tag{color:#f5f1e8}", False),
+    ("/* cream-ok: client brand book uses Linen */ body{background:#faf0e6}", False),
+    ('<main className="bg-stone-50" />', False),
 ]
 fail = 0
 for css, want in CASES:
