@@ -128,6 +128,10 @@ def main():
         for t in payload_texts(cmd):
             for ln, msg in H.run_send_checks(t, "prose"):
                 bad.append(f"{t[:60]!r}: {msg}")
+            # our working notes in a doc others read (his 11-27 note on the client guide)
+            from shape_tells import check_internal_notes
+            for ln, msg in check_internal_notes(t):
+                bad.append(f"{t[:60]!r}: {msg}")
         if bad:
             print(f"Document push BLOCKED: {len(bad)} slop hit(s) in the text this push writes:", file=sys.stderr)
             for b in bad[:20]:

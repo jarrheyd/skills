@@ -537,3 +537,19 @@ Three posts listing AI writing tells, 40 example lines in all. Before this round
 Now enforced: the "biggest surprise?" setup, the fake-out question ("The best stories in your emails? They're ..."), "And that? That's ...", "and somewhere along the way", "On a Tuesday." as a punchline, the owed-me-money and houseguest similes, "the ones that set us free", comment-section clones ("thanks for sharing this powerful reminder", "... really is essential, isn't it?"), "wasn't just about X, it was also about Y", and the chatbot offer closer ("if you want I can draft a more ... version").
 
 Left to review, never a hook: single words ("gentle", "shift", "deeply", "honestly" without the question mark), a plain list of three, and stacked one-line paragraphs (broetry, see `social-slop-patterns.md`). Laura Belgray's own caveat holds: none is a tell alone; the pile-up is. They false-fire on real writing as hooks.
+
+## Shown-copy sourcing and sweep headlines (2026-11-25)
+His words on an Acme release page: "saying sources like 'From the Product Tracker, Delivery Timeline, last saved Nov 24, 5:41pm by Jane Doe. Dates are business go-live dates. The last deploy before the holiday freeze is Dec 11.' is verryyyy AI tell... no need to mention sources AT ALL. But even copies mention 'Every Acme release, across all pods' like that is such AI tell."
+
+Enforced by the hook (`check_shown_copy` in copy_slop_hook.py):
+- Source attribution. A line telling the viewer where the data came from or when it was saved: "From the <X>, last saved <date> by <name>", "last updated Nov 24 by Ysobella", "as of Nov 24, pulled from the tracker", "pulled from the Motherboard sheet", "according to the delivery tracker", "based on data from ...". On HTML, JSX/TSX, Vue, Svelte, and scripts that emit HTML, a bare "Source:" / "Data source:" / "Data from" label blocks too. Fix: delete the line. The page shows the data; the source lives in SOURCES.md or the vault note.
+- Totalizing sweep headlines. "Every Acme release, across all pods", "All your releases in one place", "Everything you need to ship", "Releases, all in one view", "<X>, in one view". Fix: name what is actually on the page ("Acme releases").
+
+Where it does not run: code comments and Python docstrings, tests, README, CLAUDE.md, SKILL.md, AGENTS.md, commit messages, *.jsonl, and notes whose job is sourcing (SOURCES.md, research-*.md, now.md, status.md, backlog-log.md, anything under _meta/, _prep/, _usage/, memory/, rule-notes/, research/, references/, agents/, examples/, experiments/, findings/, schema/). In other markdown only the phrase shapes block, since runsheets and specs carry a "Sources:" line on purpose. A CLI print of "Source:" is terminal output and passes. An image license credit that must stay goes as "Photo: <name>, <license>", which passes.
+
+## Comma-pair headlines (2026-11-25)
+His words: "'Go-lives, November to March' is still sloppy tho? why cant deslop catch '[phrase], [phrase]'".
+- Blocks an h1-h3 or title in shown copy made of two short fragments joined by one comma: "Go-lives, November to March", "Your data, your way".
+- Fix: name the thing plainly ("Acme roadmap"); dates and counts belong in the content.
+- Passes: a one-word second part ("Cebu, Philippines"), sentences with end punctuation, or a line marked `comma-heading-ok: <why>`.
+- Hook: copy_slop_hook.check_comma_headings, called from check_shown_copy; tests in test_shown_copy.py.

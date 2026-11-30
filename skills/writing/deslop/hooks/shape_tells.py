@@ -226,6 +226,19 @@ def check_phrase_pair(text):
 
 
 
+# Our working notes left in a piece other people read. His note 11-27 on the client guide: "some of
+# the content here looks like internal notes like 'No screenshot: needs a submitted test booking' - can
+# we make this something i can share to people in the client team even ones without context". A line that
+# starts with a missing-asset note or a note to ourselves is ours, not the reader's: get the asset or cut it.
+INTERNAL_NOTE = re.compile(r"(?im)^[ \t#*>|-]*(?:\(|\[)?(?:no (?:screenshot|image|photo|picture|recording|video)(?: yet)?|(?:screenshot|image|photo|picture|recording) (?:pending|missing|to follow|tbd|needed)|note to self|internal note|todo|fixme)\s*[:\-)\]][^\n]{0,120}$")
+
+
+def check_internal_notes(text):
+    """A line that is our own working note ('No screenshot: needs ...', 'TODO:') in a piece for readers."""
+    return [(text[:m.start()].count("\n") + 1, f"[BLOCK] internal note in a reader's piece ('{m.group(0).strip()[:60]}') - get the screenshot or fact now, or cut the line; the reader has no context for our to-dos")
+            for m in INTERNAL_NOTE.finditer(text)]
+
+
 def check_shape_tells(text):
     return (check_negation_flip(text) + check_mirrored_pair(text)
             + check_fragment_run(text) + check_concede_reveal(text) + check_self_grading(text)

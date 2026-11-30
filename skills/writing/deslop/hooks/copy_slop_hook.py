@@ -567,6 +567,10 @@ BANNED_PHRASES += [
     (r"(?i)\bas you can see\b", "over-explaining: 'as you can see' -- cut it"),
     (r"(?i)\bnot (?:production|real|actual) (?:code|data)\b", "over-explaining: 'not production code' -- assumed, cut it"),
     (r"(?i)\b(?:keep in mind|it'?s worth noting|note) that\b", "over-explaining: 'keep in mind that' -- state the fact or cut it"),
+    # The verdict beat (11-26 slide 11: '"That holds" is such ai slop copy. Why cant our deslop catch that.').
+    # Real question: "does a short sentence only grade the one before it instead of saying a fact?"
+    # "the column that holds it" mid-sentence passes; only a sentence that is just <it/that/the X> holds/stands/checks out blocks.
+    (r"(?i)(?:^|[.!?:]\s+|[\"'\u201c\u2018>*(]\s*)(?:that|this|it|the\s+[\w'-]+(?:\s+[\w'-]+)?)\s+(?:still\s+)?(?:holds(?:\s+up)?|stands|checks\s+out)\s*[.!](?=\s|$|[\"'\u201d<*)])", "verdict beat: 'That holds.' / 'The date holds.' / 'It checks out.' -- say the fact it rests on, or cut it"),
 ]
 
 
@@ -583,7 +587,8 @@ BRITISH_SPELLINGS = [
     ("visualis", "visualiz"), ("personalis", "personaliz"), ("licence", "license"), ("maximis", "maximiz"), ("minimis", "minimiz"),
     ("emphasise", "emphasize"), ("authoris", "authoriz"), ("categoris", "categoriz"),
     ("characteris", "characteriz"), ("monetis", "monetiz"), ("judgement", "judgment"), ("defence", "defense"),
-    ("enquir", "inquir"), ("modelling", "modeling"), ("travelled", "traveled"), ("cancelled", "canceled"),
+    ("enquir", "inquir"), ("modelling", "modeling"), ("travelled", "traveled"),
+    # "cancelled" dropped 11-27: his "allow the cancelled", said three times; the client app copy spells it that way
 ]
 _BRIT_RE = re.compile(r"(?<![\w/.-])(" + "|".join(b for b, _ in BRITISH_SPELLINGS) + r")(?=[a-z]*\b)")
 # analys- also starts "analysis"/"analyst", which are American too
@@ -601,6 +606,10 @@ def check_british_spelling(content):
         for m in _BRIT_RE.finditer(line):
             word = re.match(r"[a-z]+", line[m.start():]).group(0)
             if _BRIT_OK.match(word) or "://" in line[max(0, m.start() - 60):m.start()]:
+                continue
+            # his 11-27 "allow the cancelled": exact product copy quoted inside double quotes
+            # (the app's push reads "Appointment Cancelled") stays as written
+            if line[:m.start()].count('"') % 2 == 1:
                 continue
             us = _BRIT_FIX[m.group(1)] + word[len(m.group(1)):]
             out.append((i, f"[BLOCK] British spelling '{word}': house spelling is American, use '{us}'"))
@@ -1144,6 +1153,124 @@ def check_interface_narration(content):
     return violations
 
 
+# BLOCKING: source lines and sweep headlines in shown copy (added 2026-11-25). His words: "saying
+# sources like 'From the Product Tracker, Delivery Timeline, last saved Nov 24, 5:41pm by
+# Jane Doe...' is verryyyy AI tell... no need to mention sources AT ALL. But even copies
+# mention 'Every Acme release, across all pods' like that is such AI tell."
+# Real question: "would a person who built this page tell the viewer where the data came from,
+# or sum the page up as everything-in-one-place?" Neither is ever needed on a screen.
+SOURCE_ATTRIBUTION = [
+    (r"(?i)\bfrom\s+the\s+[^.,<>\n]{2,60},\s*(?:[^.,<>\n]{0,60},\s*)?(?:last\s+)?(?:saved|updated|edited|pulled|exported|synced|modified)\b",
+     "source line: 'From the <X>, last saved ...' - delete it; the viewer does not need the source"),
+    (r"\b[Ll]ast\s+(?:saved|edited|modified|updated)\b[^<>\n]{0,40}?\bby\s+[A-Z][a-z]",
+     "source line: 'last saved <date> by <name>' - delete it"),
+    (r"(?i)\bbased\s+on\s+(?:data|numbers|figures)\s+from\b",
+     "source line: 'based on data from ...' - delete it"),
+    (r"(?i)\bas\s+of\s+[^.<>\n]{1,40}?,?\s+(?:pulled|taken|sourced|exported|synced)\s+from\b",
+     "source line: 'as of <date>, pulled from ...' - delete it"),
+    (r"(?i)\b(?:pulled|sourced|exported|synced|taken)\s+(?:straight\s+|directly\s+)?from\s+(?:the\s+|our\s+|your\s+)?(?:[\w'-]+\s+){0,4}?(?:sheet|tracker|spreadsheet|motherboard|workbook|database|airtable|notion|jira|board|timeline)\b",
+     "source line: 'pulled from the <sheet>' - delete it"),
+    (r"(?i)\baccording\s+to\s+(?:the|our|your)\s+(?:[\w'-]+\s+){0,4}?(?:sheet|tracker|spreadsheet|motherboard|workbook|database|board|timeline|dashboard|report|log|records?|data)\b",
+     "source line: 'according to the <tracker>' - delete it"),
+]
+
+# A bare label is UI-only: markdown notes, specs and runsheets cite sources on purpose, so in
+# .md/.txt only the phrase shapes above block.
+SOURCE_LABELS = [
+    (r"(?m)(?:^|[>*_(\[|]|[\"'`])\s*(?:[Dd]ata\s+)?Sources?\s*:\s*\S",
+     "source line: a visible 'Source:' label - delete it; sourcing lives in SOURCES.md, not on the page (an image license credit goes as 'Photo: <name>, <license>')"),
+    (r"(?m)(?:^|[>*_(\[|.:]|[\"'`])\s*Data\s+(?:(?:is|comes|was)\s+)?(?:(?:pulled|taken|sourced|exported|drawn)\s+)?from\b",
+     "source line: 'Data from ...' - delete it"),
+]
+
+TOTALIZING_SWEEP = [
+    (r"(?i)\bevery\s+(?:[\w'-]+\s+){0,3}?[\w'-]+,?\s+across\s+(?:all|every)\s+[\w'-]+",
+     "sweep headline: 'Every <X>, across all <Y>' - name what is actually on the page"),
+    (r"(?i)\ball\s+(?:of\s+)?(?:your|the|our)\s+(?:[\w'-]+\s+){0,3}?[\w'-]+,?\s+in\s+one\s+(?:place|view|spot|screen|dashboard|app|hub|feed)\b",
+     "sweep headline: 'All your <X> in one place' - name what is actually on the page"),
+    # OS opt 11-27: reel scorecard d1 caught "Everything BnK would budget, in one place." slipping past.
+    (r"(?i)\beverything\s+(?:[\w'-]+\s+){0,5}?[\w'-]+,?\s+in\s+one\s+(?:place|view|spot|screen|dashboard|app|hub|feed)\b",
+     "sweep headline: 'Everything <X>, in one place' - name what is actually on the page"),
+    (r"(?i)\beverything\s+(?:you|your\s+[\w'-]+)\s+needs?\b",
+     "sweep headline: 'Everything you need ...' - name the one thing it does"),
+    (r"(?i)\ball\s+in\s+one\s+(?:place|view|spot|screen|dashboard|app|feed)\b",
+     "sweep headline: '<X>, all in one view' - cut the tag"),
+    (r"(?i),\s*in\s+one\s+(?:place|view|spot|screen)\s*[.!]?\s*(?:$|[<\"'`])",
+     "sweep headline: '<X>, in one view' - cut the tag"),
+]
+
+# Files whose job is sourcing (and notes, logs, agent instructions) keep their source lines.
+SHOWN_COPY_SKIP_NAME = re.compile(
+    r"(?i)^(?:sources?\.md|research-.*\.md|now\.md|status\.md|backlog-log\.md|readme(?:\..*)?|"
+    r"claude\.md|skill\.md|agents\.md|commit_editmsg|.*\.jsonl)$")
+SHOWN_COPY_SKIP_PATH = re.compile(
+    r"(?:/_meta/|/_prep/|/_usage/|/memory/|/rule-notes/|/(?:research|references|agents|examples|experiments|findings|schema)/)")
+UI_COPY_EXTENSIONS = {".html", ".htm", ".tsx", ".jsx", ".vue", ".svelte"}
+EMITS_HTML = re.compile(r"(?i)<(?:html|body|main|section|div|p|h[1-6]|span|li|td|article|header|footer)\b")
+_PY_DOCSTRING = re.compile(r'(?m)^[ \t]*[rRuUbB]*("""|\'\'\')[\s\S]*?\1')
+_PY_COMMENT = re.compile(r"(?m)(?:^[ \t]*#.*$|[ \t]+#\s.*$)")
+
+
+# A heading made of two fragments joined by a comma ("Go-lives, November to March", "Your data, your way")
+# reads as a template headline, not something a person would title a page. His 11-25 call after two misses.
+HEADING_TEXT = re.compile(r"<(h[1-3]|title)\b[^>]*>(.*?)</\1>|^#{1,3} +(.+)$", re.I | re.S | re.M)
+COMMA_HEADING_MSG = ("Comma-pair headline: '{h}' is two fragments joined by a comma, a template headline. "
+                     "Name the thing plainly (e.g. 'Acme roadmap'); dates or counts go in the content. "
+                     "A real place or name pair: add `comma-heading-ok: <why>` on the line.")
+
+
+def check_comma_headings(text):
+    lines = text.split("\n")
+    out = []
+    for m in HEADING_TEXT.finditer(text):
+        raw = m.group(2) if m.group(2) is not None else m.group(3)
+        h = re.sub(r"<[^>]+>|\{[^}]*\}", "", raw or "").strip()
+        h = re.sub(r"\s*\|.*$", "", h)  # "Page | Site" titles: judge the page part
+        line_no = text.count("\n", 0, m.start()) + 1
+        if "comma-heading-ok" in lines[line_no - 1] or h.count(",") != 1 or re.search(r"[.!?:;]", h):
+            continue
+        left, right = (x.strip() for x in h.split(","))
+        if 1 <= len(left.split()) <= 6 and 2 <= len(right.split()) <= 6:
+            out.append((line_no, "[BLOCK] " + COMMA_HEADING_MSG.format(h=h)))
+    return out
+
+
+def check_shown_copy(content, file_path):
+    """BLOCK: source attribution and totalizing sweep headlines in copy a viewer sees.
+    Reads raw source minus comments and docstrings, so HTML a script emits is covered."""
+    if not file_path or DEMO_SKIP_PATH.search(file_path) or SHOWN_COPY_SKIP_PATH.search(file_path):
+        return []
+    if SHOWN_COPY_SKIP_NAME.match(os.path.basename(file_path)):
+        return []
+    ext = os.path.splitext(file_path)[1].lower()
+    ui = ext in UI_COPY_EXTENSIONS
+    if is_prose_file(file_path):
+        text = html.unescape(content) if ext in {".html", ".htm"} else content
+    elif is_source_file(file_path):
+        if ext in C_LIKE:
+            text = _strip_c_comments(content)
+        elif ext == ".py":
+            text = _PY_COMMENT.sub("", _PY_DOCSTRING.sub(lambda m: "\n" * m.group(0).count("\n"), content))
+        else:
+            text = content
+        # A script or CLI is shown copy only when it emits a page; a terminal print is not.
+        if not ui:
+            if not EMITS_HTML.search(text):
+                return []
+            ui = True
+    else:
+        return []
+    patterns = SOURCE_ATTRIBUTION + (SOURCE_LABELS if ui else []) + TOTALIZING_SWEEP
+    violations = []
+    for i, line in enumerate(text.split("\n"), 1):
+        for pattern, msg in patterns:
+            if re.search(pattern, line):
+                violations.append((i, f"[BLOCK] {msg}"))
+                break
+    violations += check_comma_headings(text) if ui else []
+    return violations
+
+
 def _content_words(text):
     """Lowercased meaningful tokens: drops stopwords, punctuation, and short words.
 
@@ -1422,6 +1549,18 @@ def check_hard_ban(body):
     return out
 
 
+def check_sweep_lines(body):
+    # OS opt 11-27: TOTALIZING_SWEEP ran on shown copy only, so "Everything BnK would budget, in one place."
+    # passed in prose (reel scorecard d1). Real question: does the line name what is there, or sweep over it?
+    out = []
+    for i, line in enumerate(body.splitlines(), 1):
+        for rx, msg in TOTALIZING_SWEEP:
+            if re.search(rx, line):
+                out.append((i, f"[BLOCK] {msg}"))
+                break
+    return out
+
+
 def run_send_checks(body, mode):
     """mode 'chat' or 'typed' -> tells only; 'prose' -> full set. Returns list of (line, msg)."""
     emdash = []
@@ -1437,7 +1576,7 @@ def run_send_checks(body, mode):
               + check_structural_tics(body) + check_emoji_bullets(body)
               + check_uniform_sentences(body) + check_label_every_block(body)
               + check_stacked_short_sentences(body) + check_landing_closer(body)
-              + check_weak_phrases(body) + check_shape_tells(body) + check_abstract_tells(body) + emdash)
+              + check_weak_phrases(body) + check_shape_tells(body) + check_abstract_tells(body) + check_sweep_lines(body) + emdash)
     blocks += [(0, w) for w in check_word_density(body)]
     blocks += [(w[0], w[1]) if isinstance(w, tuple) else (0, w) for w in check_filler_transitions(body)]
     return blocks
@@ -1491,7 +1630,7 @@ def main():
 
     # For source files, only check string literals. Interface narration is the exception:
     # in JSX and templates the visible text sits outside quotes, so it reads the raw source.
-    narration = check_demo_reassurance(content, file_path)
+    narration = check_demo_reassurance(content, file_path) + check_shown_copy(content, file_path)
     if is_source_file(file_path):
         raw = _strip_c_comments(content) if os.path.splitext(file_path)[1].lower() in C_LIKE else content
         narration += check_interface_narration(raw)

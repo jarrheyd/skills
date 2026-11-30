@@ -75,5 +75,21 @@ def check_verbless_pair(text):
             for m in VERBLESS_PAIR.finditer(text)][:2]
 
 
+# 2026-11-26, his note on a roadmap slide titled "A slot that holds": "such ai slop copy".
+# A noun given a bare intransitive verb as its whole promise ("a slot that holds", "a plan that sticks",
+# "a price that works") reads as a tagline, not a fact. Say what happens: "the clinic confirms the time".
+SLOGAN_VERB = r"holds|sticks|works|lands|matters|counts|delivers|scales|shows up|keeps up|adds up|clicks|sings|breathes|travels|lasts"
+NOUN_THAT_VERBS = re.compile(rf"(?i)\b(?:a|an|the|one)\s+(?:[a-z]+\s+)?[a-z]+\s+that\s+(?:{SLOGAN_VERB})\s*(?:[.!?]|$)", re.M)
+
+
+def check_noun_that_verbs(text):
+    """'A slot that holds' / 'a plan that sticks' - a tagline built from a noun and a bare verb.
+    Name what happens and who does it: 'the clinic confirms your time when you book'."""
+    return [(text[:m.start()].count("\n") + 1,
+             f"[BLOCK] tagline ('{m.group(0).strip()}') - say what happens and who does it, not a noun that 'holds' or 'works'")
+            for m in NOUN_THAT_VERBS.finditer(text)][:2]
+
+
 def check_abstract_tells(text):
-    return check_abstract_object(text) + check_do_you_get(text) + check_clipped_pair(text) + check_verbless_pair(text)
+    return (check_abstract_object(text) + check_do_you_get(text) + check_clipped_pair(text) + check_verbless_pair(text)
+            + check_noun_that_verbs(text))
