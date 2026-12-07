@@ -209,6 +209,7 @@ def has_dots(d):
 
 def doc_text(fid, tok):
     d = get(f"https://docs.googleapis.com/v1/documents/{fid}", tok)
+    LAST["doc"] = d
     lines, fonts, cells = doc_read(d)
     # List numbers keep their own font after a Drive HTML import, and the API does not show which one renders.
     # The PDF export does: count an embedded Arial as one finding character.
@@ -226,6 +227,79 @@ def font_hits(fonts):
     if not arial:
         return []
     return [(0, f"{arial} of {sum(fonts.values())} characters in Arial: set Google Sans, or the client's font on a client file")]
+
+
+def repeated_phrases(pages, cells, n=4, at_least=4):
+    # Real question: does the same wording repeat across the document so it reads as filler?
+    # His 11-30 notes: "the roadmap phrase repeated 8 times" (RFI) and "So much repetitive stuff
+    # tho... literally repeats the entire content" (commercials deck). A line regex never sees a
+    # phrase that only repeats across pages, so this counts 4-word runs over the whole file.
+    seen = {}
+    for i, lines, _ in pages:
+        for l in lines:
+            if l in cells:
+                continue
+            w = re.findall(r"[a-z0-9'%$-]+", l.lower())
+            for k in set(" ".join(w[j:j + n]) for j in range(len(w) - n + 1)):
+                seen.setdefault(k, []).append(i)
+    out, taken = [], []
+    for k, where in sorted(seen.items(), key=lambda kv: -len(kv[1])):
+        if len(where) < at_least or any(k in t or t in k for t in taken):
+            continue
+        if sum(1 for x in k.split() if x in STOP) >= n - 1:
+            continue
+        taken.append(k)
+        out.append((0, f"'{k}' repeats {len(where)} times (pages {sorted(set(where))[:8]}): say it once, then refer back"))
+    return out[:5]
+
+
+STOP = {"the", "a", "an", "of", "to", "and", "in", "on", "for", "is", "it", "we", "our", "with", "that", "this", "be", "by", "as", "at", "or", "are", "will", "you", "your"}
+
+
+def long_title_hits(pages, cells, cap=5):
+    """Real question: can he read what a slide is about in one glance? His 11-30 note on the
+    commercials deck: "each title on a slide should just be 5 words MAX ... tell the section
+    title to prime what to expect not summarize it". The title is a slide's top line."""
+    out = []
+    for i, lines, _ in pages:
+        if not lines or lines[0] in cells:
+            continue
+        n = len(re.findall(r"[\w'&/-]+", lines[0]))
+        if n > cap:
+            out.append((i, f"title has {n} words: \"{lines[0][:70]}\": cut it to {cap} words that name the section, not summarize it"))
+    return out
+
+
+def cell_text(cell):
+    return " ".join(r.get("textRun", {}).get("content", "") for p in cell.get("content", [])
+                    for r in p.get("paragraph", {}).get("elements", [])).strip()
+
+
+def one_owner_hits(d):
+    # Real question: did we copy one name into every row instead of reading who owns each item?
+    # His 11-26 note on a plan: "why is the owner all drew tho?". Owners come from now.md
+    # "Who owns" and the ticket assignee, one per item; a column with one name on 5+ rows gets checked.
+    out = []
+    def tables(content):
+        for b in content:
+            if "table" in b:
+                yield b["table"]
+                for row in b["table"].get("tableRows", []):
+                    for c in row.get("tableCells", []):
+                        yield from tables(c.get("content", []))
+    for t in tables(d.get("body", {}).get("content", [])):
+        rows = [[cell_text(c) for c in r.get("tableCells", [])] for r in t.get("tableRows", [])]
+        if len(rows) < 6:
+            continue
+        for col, h in enumerate(rows[0]):
+            if not re.search(r"(?i)\b(owner|assignee|assigned|pic|responsible|lead)\b", h):
+                continue
+            vals = [r[col] for r in rows[1:] if col < len(r) and r[col]]
+            if len(vals) >= 5:
+                top = max(set(vals), key=vals.count)
+                if vals.count(top) >= 0.9 * len(vals):
+                    out.append((0, f"'{h}' column names {top} on {vals.count(top)} of {len(vals)} rows: check each row against now.md Who owns and the ticket assignee"))
+    return out
 
 
 def main(argv):
@@ -249,6 +323,9 @@ def main(argv):
     hits = [] if "--template-font" in argv else font_hits(fonts)
     if "slides" in LAST:
         hits += look_hits(LAST["slides"])
+        hits += long_title_hits(pages, cells)
+    if "doc" in LAST:
+        hits += one_owner_hits(LAST["doc"])
     alltext = []
     for i, lines, notes in pages:
         body = "\n".join(lines)
@@ -287,6 +364,7 @@ def main(argv):
     for w, where in openers.items():
         if len(where) >= 3:
             hits.append((0, f"{len(where)} lines open with '{w}' (slides {sorted(set(where))})"))
+    hits += repeated_phrases(pages, cells)
     out = argv[argv.index("--out") + 1] if "--out" in argv else None
     if out:
         with open(out, "w") as f:

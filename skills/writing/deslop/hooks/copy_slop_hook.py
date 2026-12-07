@@ -58,6 +58,10 @@ _extra_skips = os.environ.get("DESLOP_SKIP_PATHS", "")
 if _extra_skips:
     SKIP_PATTERNS.extend(s.strip() for s in _extra_skips.split(",") if s.strip())
 
+# Product names that contain a jargon word ("Acme Nexus"): set DESLOP_PRODUCT_PREFIXES to a comma-separated
+# list of the words before it, kept in your own settings so no client name ships here.
+_PRODUCT_LOOKBEHIND = "".join(f"(?<!{re.escape(w.strip().lower())} )" for w in os.environ.get("DESLOP_PRODUCT_PREFIXES", "").split(",") if w.strip())
+
 # ============================================================
 # BANNED PHRASES (blocking — zero tolerance)
 # ============================================================
@@ -410,7 +414,9 @@ WEAK_PHRASES = [
     (r"(?i)\b(?:serves|stands)\s+as\b", "weak copula: 'serves/stands as' -- just say what it is ('is', 'runs', 'handles')"),
     (r"(?i)\bboasts\b", "puffery verb: 'boasts' -- use a plain verb ('has', 'includes')"),
     (r"(?i),\s+(?:highlighting|showcasing|underscoring|emphasizing|reflecting|ensuring|demonstrating)\s+", "empty -ing tail: ', highlighting/ensuring...' -- start a new sentence with the concrete point"),
-    (r"(?i)\b(?:substrate|nexus|paradigm|flywheel|north\s+star)\b", "abstract jargon-as-technical -- name the concrete thing instead"),
+    # A product whose real name holds one of these words (set DESLOP_PRODUCT_PREFIXES, e.g. "acme" for "Acme Nexus")
+    # is allowed; the real question: is "nexus" a filler noun or a product's name?
+    (r"(?i)\b(?:substrate|" + _PRODUCT_LOOKBEHIND + r"nexus|paradigm|flywheel|north\s+star)\b", "abstract jargon-as-technical -- name the concrete thing instead"),
     # --- Wikipedia signs-of-AI merge, 2026-08-27 ---
     (r"(?i)\bin\s+connection\s+with\b", "vague connection: 'in connection with' -- use a direct preposition (about, for, with)"),
     (r"(?i)\b(?:prioriti|emphasi|favou?r)\w*\s+[\w-]+\s+rather\s+than\s+[\w-]+", "negative parallelism: '...ing X rather than Y' -- state it plainly"),
