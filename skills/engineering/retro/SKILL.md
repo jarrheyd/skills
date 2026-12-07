@@ -54,7 +54,7 @@ Messages written by automation (scheduled prompts, other sessions, scripts) are 
    - Two rules disagree, or the rule points at something that no longer exists, so fix or remove the stale one.
 5. Route the fix with `references/routing.md`. If the project has a `retro-targets.md` (look in the working directory, then `_meta/`), it names the real files for this setup and wins over the generic table.
 6. Apply each fix:
-   - Copy the file to the backup folder first (`retro-targets.md` names it; otherwise `.retro-backups/<date>/` next to the file). In a git repo, a commit is the backup.
+   - Save a way back first, and never as a `.bak` copy next to the file (12-06: 1,288 of those had piled up in the vault). In a git repo, a commit is the backup. For valley code, run `node _meta/crews/ver.mjs snap "<what>"`. For any other file, copy it into the backup folder `retro-targets.md` names; with none named, use `~/.local/state/valley/archive/retro/<date>/`.
    - Make the smallest edit that closes the gap, and update an existing rule before adding a new one.
    - Verify it by running the tests, firing the hook on one sample that should fail and one that should pass, or syntax-checking the script. A fix that fails verification is rolled back from the backup and reported as not done.
    - A class fix is verified twice: it catches the original moment, and it catches at least one other case of the class that it was not written for (a live one you found, or a made-up one in its test). A fix that only stops the moment you started from is a case fix: report it as not done and keep going.
