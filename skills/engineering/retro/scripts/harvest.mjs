@@ -46,7 +46,8 @@ const RETRY = /^(try again( now)?|continue|go on|keep going|resume)[.!]?$/i;
 // noise, not a miss in the setup. On 10-27 most of one harvest was these, so they are dropped from
 // the moments by default and only counted (--keep-api-retries keeps them).
 export const API_ERROR = /^API Error\b|ECONNRESET|ETIMEDOUT|socket hang up|No response from API|overloaded_error|\b(429|500|502|503|529)\b.*(error|status)|rate.?limit/i;
-const DENIED = /doesn't want to proceed|user denied|permission (was )?denied|rejected by the user/i;
+// A decline by the person, never a shell or cloud 'Permission denied' error (12-11: 11 of 11 'denied' moments were IAM/chmod errors).
+const DENIED = /doesn't want to proceed|user denied|permission to use \S+ (has been|was) denied|rejected by the user/i;
 
 export function clean(text) {
   let t = String(text || '');
