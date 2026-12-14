@@ -1550,7 +1550,16 @@ def check_hard_ban(body):
         return out
     low = body.lower()
     for w in SEND_HARD_BAN:
-        if re.search(r"(?<![\w-])" + re.escape(w) + r"(?![\w-])", low):
+        rx = r"(?<![\w-])" + re.escape(w) + r"(?![\w-])"
+        if w == "detailed":
+            # 12-12: a sent email said "made the content more detailed".
+            # Real question: is "detailed" padding a noun ("a detailed plan"), or saying how a thing changed?
+            # The comparative after more/less is the second, so it passes.
+            if any(not re.search(r"\b(more|less)\s+$", low[:m.start()])
+                   for m in re.finditer(rx, low)):
+                out.append((0, f"[BLOCK] banned word: '{w}' - write the plain noun instead"))
+            continue
+        if re.search(rx, low):
             out.append((0, f"[BLOCK] banned word: '{w}' - write the plain noun instead"))
     return out
 

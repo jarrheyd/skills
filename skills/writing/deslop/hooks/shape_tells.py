@@ -115,8 +115,11 @@ CONCEDE = re.compile(r"(?i)\b(?:the same|about the same|similar|close|equal|even
 def check_concede_reveal(text):
     """'the margin is about the same, they just sell more' - concede, then reveal with
     'just'. Lead with the real point."""
+    # 12-12: a sent email said "more or less the same in terms of scope, we just made the
+    # content more detailed". "more or less" is his spoken hedge, not a twist set up for a reveal.
     return [(text[:m.start()].count("\n") + 1, "[BLOCK] concede-then-reveal ('about the same, they just ...') - lead with the real point")
-            for m in CONCEDE.finditer(text)]
+            for m in CONCEDE.finditer(text)
+            if not re.search(r"(?i)\bmore\s+or\s+less\s+$", text[:m.start()])]
 
 
 SELF_GRADING = re.compile(r"\b(the number that matters|the most honest)\b", re.I)
@@ -239,7 +242,29 @@ def check_internal_notes(text):
             for m in INTERNAL_NOTE.finditer(text)]
 
 
+# 12-12 keeper, from his open deslop notes (sync.py): four lines he called out that no check caught.
+# Real question: does a heading or line pose as a slogan instead of saying the thing?
+#   "that is the real limit now, more than the tools" (A5fb23911e): the "real X, more than Y" reveal
+#   "What goes live, now to March" (A02e183d44): a wh-clause title with a comma tail
+#   "Search, preview, and download" (Dmx76nnhs8789): a bare three-verb label line
+#   "Behind the numbers and data sources" (Adfe8944fb): a "Behind the X" headline
+REAL_X_MORE_THAN = re.compile(r"(?i)\bthe real (?:limit|problem|bottleneck|constraint|issue|cost|risk|work|question|job)\b[^.\n]{0,15}?,?\s+(?:more|rather|not)\s+than\b")
+WH_COMMA_TITLE = re.compile(r"(?m)^[ \t#*>-]*(?:What|Where|How|Who|When|Why)\b[^,\n?.!]{2,30},\s+[^,\n?.!]{2,25}[.:]?[ \t]*$")
+TRIPLE_LABEL = re.compile(r"(?m)^[ \t#*>-]*[A-Z][a-z]+, [a-z]+,? and [a-z]+\.?[ \t]*$")
+BEHIND_THE = re.compile(r"(?m)^[ \t#*>-]*Behind the [\w -]{2,40}[ \t]*$")
+
+
+def check_title_tells(text):
+    out = []
+    for rx, why in ((REAL_X_MORE_THAN, "'the real X, more than Y' reveal"), (WH_COMMA_TITLE, "wh-clause title with a comma tail"),
+                    (TRIPLE_LABEL, "bare three-word label line"), (BEHIND_THE, "'Behind the X' headline")):
+        for m in rx.finditer(text):
+            out.append((text[:m.start()].count("\n") + 1, f"[BLOCK] {why} ('{m.group(0).strip()[:70]}') - say what is there in a plain sentence"))
+    return out
+
+
 def check_shape_tells(text):
     return (check_negation_flip(text) + check_mirrored_pair(text)
             + check_fragment_run(text) + check_concede_reveal(text) + check_self_grading(text)
-            + check_paperwork(text) + check_location_pitch(text) + check_parked_open_items(text) + check_slogan_title(text) + check_phrase_pair(text))
+            + check_paperwork(text) + check_location_pitch(text) + check_parked_open_items(text) + check_slogan_title(text) + check_phrase_pair(text)
+            + check_title_tells(text))
