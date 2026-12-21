@@ -34,7 +34,10 @@ def text_of(path):
     raw = sys.stdin.read() if path == "-" else open(path, encoding="utf-8", errors="replace").read()
     ext = os.path.splitext(path)[1].lower()
     if ext in (".html", ".htm"):
-        raw = re.sub(r"(?is)<(script|style)\b.*?</\1>", " ", raw)
+        # an inline script's copy is still copy: a deck whose slides are template strings had every page
+        # skipped (12-15, TSH deck slides 12 and 13 passed as clean with a clipped pair on each)
+        raw = re.sub(r"(?is)<script\b[^>]*>(.*?)</script>", lambda m: "\n" + script_copy(m.group(1)) + "\n", raw)
+        raw = re.sub(r"(?is)<style\b.*?</style>", " ", raw)
         # keep bold as ** so the bold-lead checks still see it after the tags go (11-17: "<b>Who accepts
         # the offers.</b> The one BnK person..." passed as clean because the strip ate the <b>)
         raw = re.sub(r"(?is)<(b|strong)\b[^>]*>(.*?)</\1>", lambda m: "**" + re.sub(r"<[^>]+>", "", m.group(2)) + "**", raw)
@@ -45,6 +48,14 @@ def text_of(path):
     elif ext in H.SOURCE_EXTENSIONS:
         raw = H.extract_string_literals(raw, path)
     return raw
+
+
+def script_copy(body):
+    """Template-string markup (with ${...} dropped) plus quoted strings, read as page markup."""
+    tick = r"`([^`\\]*(?:\\.[^`\\]*)*)`"
+    tpl = [re.sub(r"\$\{[^{}]*\}", " ", t) for t in re.findall(tick, body)]
+    # quoted strings only outside the templates, or attribute quotes in the markup read as strings twice
+    return "\n\n".join(tpl) + "\n\n" + H.extract_string_literals(re.sub(tick, " ", body), "inline.js")
 
 
 def check(text, chat):

@@ -18,3 +18,12 @@ def test_plain_lines_pass():
 
 if __name__ == "__main__":
     test_his_flagged_lines_block(); test_plain_lines_pass(); print("ok")
+
+
+def test_deck_captions_1216():
+    from shape_tells import check_title_tells
+    assert check_title_tells("Intro 1 of 3")
+    assert check_title_tells("Every main screen in Acme today, in order, from the store version.")
+    assert check_title_tells("Happy paths first.")
+    assert not check_title_tells("name 30 of 30 characters, subtitle 27 of 30")
+    assert not check_title_tells("We go through the screens in order on the call")

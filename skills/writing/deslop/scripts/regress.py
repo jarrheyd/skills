@@ -19,6 +19,16 @@ if not os.path.isdir(T):
     sys.exit(1)
 flagged = [l.strip() for l in open(os.path.join(T, "flagged.txt")) if l.strip()]
 missed = [l for l in flagged if not (H.run_send_checks(l, "chat") or H.run_send_checks(l, "prose"))]
+# Captions he flagged that only read as slop next to their screenshot live in fixtures/captions-*.json with the
+# screen's OCR text (job Jmxsqk31tabc2); they count as flagged lines, blocked when captions.caption_gap holds them.
+import glob, json  # noqa: E401,E402
+from captions import caption_gap  # noqa: E402
+for fx in sorted(glob.glob(os.path.join(HERE, "fixtures", "captions-*.json"))):
+    for p in json.load(open(fx))["pairs"]:
+        if p.get("held"):
+            flagged.append(p["caption"])
+            if not caption_gap(p["caption"], p["screen"]):
+                missed.append(p["caption"])
 sends = [s for s in open(os.path.join(T, "his-sends-sample.txt")).read().split("\n=====\n") if s.strip()]
 # typography and spelling bans (curly quotes, em dash, British) stay strict on drafts even though his own typing slips
 TYPO = ("curly", "em dash", "British spelling")

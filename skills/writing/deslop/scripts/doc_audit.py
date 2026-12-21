@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Read a Google Slides deck or Google Doc back and run the deslop checks on every line in it.
 
-  doc_audit.py <presentation or document id or URL> [--out FILE] [--template-font]
+  doc_audit.py <presentation or document id or URL> [--out FILE] [--template-font] [--no-captions]
 
 Why (2026-11-02): pushes over REST were gated only on "some deslop pass in the last 45 minutes",
 on any file. Lines already in the deck, and lines typed straight into a batchUpdate, were never
@@ -270,6 +270,23 @@ def long_title_hits(pages, cells, cap=5):
     return out
 
 
+SOURCE = re.compile(r"(?i)^(sources?|data|map data|credits?|image credits?|photos?)\s*[:\u2013\u2014-]\s*\S|openstreetmap contributors|\u00a9\s*openstreetmap")
+FIGURE = re.compile(r"(?i)[\u20b1$\u20ac\u00a3]\s?\d|\d[\d,.]*\s?(%|[kmbt]\b|billion|million|trillion|thousand)")
+
+
+def source_hits(pages, cells):
+    """Real question: would he read a credits line on a slide as an AI tell? His 12-16 note on the Year of Wellness
+    deck and page: "remove the source on the last part of open street map etc. remove unnecessary mention. sources is
+    usually an AI tell - maybe only include it in the data slide about 1.47T spending". A source line holds unless
+    another line on the same slide carries a figure (a peso, dollar, percent, or a number in millions to trillions)."""
+    out = []
+    for i, lines, _ in pages:
+        src = [l for l in lines if l not in cells and SOURCE.search(l)]
+        if src and not any(FIGURE.search(l) for l in lines if l not in src):
+            out.append((i, f"[BLOCK] source line on a slide with no figure ('{src[0][:60]}') - he reads sources as an AI tell (12-16); keep one only beside the number it backs"))
+    return out
+
+
 def cell_text(cell):
     return " ".join(r.get("textRun", {}).get("content", "") for p in cell.get("content", [])
                     for r in p.get("paragraph", {}).get("elements", [])).strip()
@@ -324,6 +341,15 @@ def main(argv):
     if "slides" in LAST:
         hits += look_hits(LAST["slides"])
         hits += long_title_hits(pages, cells)
+        hits += source_hits(pages, cells)
+        if "--no-captions" not in argv:
+            import tempfile
+            from captions import caption_hits
+            with tempfile.TemporaryDirectory() as tmp:
+                try:
+                    hits += caption_hits(LAST["slides"], tmp)
+                except Exception as e:  # a failed image fetch or OCR leaves the captions unread, said once
+                    hits.append((0, f"captions not checked ({type(e).__name__}: {str(e)[:80]}); read them against the screenshots"))
     if "doc" in LAST:
         hits += one_owner_hits(LAST["doc"])
     alltext = []

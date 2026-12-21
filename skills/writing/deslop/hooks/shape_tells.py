@@ -252,12 +252,22 @@ REAL_X_MORE_THAN = re.compile(r"(?i)\bthe real (?:limit|problem|bottleneck|const
 WH_COMMA_TITLE = re.compile(r"(?m)^[ \t#*>-]*(?:What|Where|How|Who|When|Why)\b[^,\n?.!]{2,30},\s+[^,\n?.!]{2,25}[.:]?[ \t]*$")
 TRIPLE_LABEL = re.compile(r"(?m)^[ \t#*>-]*[A-Z][a-z]+, [a-z]+,? and [a-z]+\.?[ \t]*$")
 BEHIND_THE = re.compile(r"(?m)^[ \t#*>-]*Behind the [\w -]{2,40}[ \t]*$")
+# 12-16 keeper, his notes on a screens deck before it went out (flagged-why.jsonl 12-16):
+#   "Intro 1 of 3": a numbered N of M caption; "Every main screen in Acme today, in order, ... Happy paths first.": a cover
+#   line about the deck, not the app. Real question: does the line talk about the deck instead of showing the thing?
+N_OF_M_CAPTION = re.compile(r"(?m)^[ \t#*>-]*[A-Z][a-z]+(?: [a-z]+)? \d+ of \d+[ \t]*$")
+# 12-16 his deslop note on the same deck (flagged.txt): "Dec 16 test account, so lists start empty. Camera and contacts need a
+#   real phone." says how the screens were captured, and the cover title "Acme today" ("Even the title is an ai tell").
+DECK_NOTE = re.compile(r"(?i)\bevery (?:main )?screen\b[^.\n]{0,40}\bin order\b|\bhappy paths? first\b|\btest account, so\b|\bneeds? a real (?:phone|device)\b")
+X_TODAY_TITLE = re.compile(r"(?m)^[ \t#*>-]*[A-Z][\w-]*(?: [A-Z][\w-]*)? today[ \t]*$")
 
 
 def check_title_tells(text):
     out = []
     for rx, why in ((REAL_X_MORE_THAN, "'the real X, more than Y' reveal"), (WH_COMMA_TITLE, "wh-clause title with a comma tail"),
-                    (TRIPLE_LABEL, "bare three-word label line"), (BEHIND_THE, "'Behind the X' headline")):
+                    (TRIPLE_LABEL, "bare three-word label line"), (BEHIND_THE, "'Behind the X' headline"),
+                    (N_OF_M_CAPTION, "numbered N of M caption"), (DECK_NOTE, "a line about the deck, not the thing"),
+                    (X_TODAY_TITLE, "'<name> today' title")):
         for m in rx.finditer(text):
             out.append((text[:m.start()].count("\n") + 1, f"[BLOCK] {why} ('{m.group(0).strip()[:70]}') - say what is there in a plain sentence"))
     return out

@@ -4,3 +4,4 @@ tests/**/tmp/
 .sample-report.html
 __pycache__/
 *.bak-*
+skills/writing/deslop/scripts/vendor/ocr
