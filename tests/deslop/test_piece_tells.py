@@ -19,7 +19,7 @@ PLAIN = ("Teams of 10-12 people work best.", "It takes 05-10 minutes.", "Ships D
          "09-12 - Workshop", "10-12: Opening remarks", "Ages (10-12)", "Recommended group size (10-12)", "Interviews (05-10)",
          "Workshop 09-11, 1pm lunch", "Morning session 09-12\n1pm Lunch", "Workshop 09-12, 12:30pm lunch",
          "Focus on 10-15 Key Accounts", "Based on 10-20 Interviews", "Grow revenue by 10-12 in Q1", "Hire by 10-15 for the pilot",
-         "Grow revenue by 10-12.", "Shipped on 12-01",
+         "Grow revenue by 10-12.", "Shipped on 12-01", "Grow the team by 10-15.", "Cut churn by 10-20 or more", "Hire by 10-15 to staff the pilot",
          "SCOPE OF WORK\nTwo modules for 12 months", "CHANGE\nCOST (VAT-ex)")
 
 
