@@ -557,6 +557,6 @@ His words: "'Go-lives, November to March' is still sloppy tho? why cant deslop c
 ## Short-answer labels and log-style dates (2026-12-25)
 His words, 12-20 on a client doc: "it is so easy to see this is ai slop as soon as i opened the document and saw 'the short answer' i dont say that at all". 12-24 on a deck: "Mm-dd ... one of the quick things on the first few slides i can catch as ai tell".
 - Blocks a line that opens on "The short answer", "Short version:", "Here's the short answer" everywhere. Fix: call it a summary, or say the answer.
-- Blocks a date written as our logs write it (12-24, "his 12-23 note", "(12-24)", "12-24 10:23pm", "lands 12-24") only in a piece other people read: doc_audit.py on a live Doc or deck, a Bash push to Docs or Slides, a Docs connector write. Fix: Dec 24.
-- Passes: count ranges ("10-12 people", "05-10 minutes"), time slots ("from 10-12"), ISO dates, chat sends, emails, tickets, file writes and deslop_check.py (our notes use mm-dd).
-- Hook: piece_tells.check_piece_tells via run_send_checks(body, "doc"); tests in test_piece_tells.py.
+- Blocks a date written as our logs write it ("lands 12-24", "his 12-23 note", "12-24 10:23pm") only in a piece other people read: doc_audit.py on a live Doc or deck, the text of a batchUpdate push, a Docs connector write. Fix: Dec 24.
+- Passes: count ranges ("10-12 people", "on 10-12 key accounts"), time slots ("from 10-12", "10-12: Opening"), age bands ("(10-12)"), ISO dates, chat sends, emails, tickets, file writes and deslop_check.py (our notes use mm-dd).
+- Hook: piece_tells.check_piece_tells via run_send_checks(body, "doc"); tests in tests/deslop/test_piece_tells.py.

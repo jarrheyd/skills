@@ -1,5 +1,6 @@
 """Tells that only count in a piece other people read: a Doc or deck as doc_audit.py reads it live (the valley's
-driveslop.mjs runs that at every door to his To review), a Bash push to Docs or Slides, and a Docs connector write.
+driveslop.mjs runs that at every door to his To review, so a new deck a script pushed is read there), the text of a
+batchUpdate push in Bash, and a Docs connector write.
 Chat sends, emails, tickets, file writes and deslop_check.py skip these: his own chat sends write dates as 11-19,
 and our notes and briefs (25 of the last 80 files run through deslop_check.py) are full of them.
 
@@ -16,19 +17,19 @@ import re
 
 # 12-24, 01-03: two-digit month and day, not part of an ISO date, a phone number or a longer run of digits.
 _MMDD = r"(?<![\d/.:-])(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])(?![\d/-]|[.:]\d)"
-# A count range ("10-12 people", "05-10 minutes") shares the shape, so only a date's own company counts:
-# a word that comes before a date ("from" left out: "from 10-12" is a time slot), a clock time after it, a log line that opens on it, or it alone in brackets.
+# A count range ("10-12 people", "05-10 minutes"), a time slot ("from 10-12", "10-12: Opening") and an age band
+# ("(10-12)") share the shape, so only a date's own company counts: a cue word before the pair and nothing after it
+# that reads as the thing counted, a clock time after it, or his/our before it and a note word after.
+# A lowercase word right after the pair is the thing counted ("on 10-12 key accounts"), unless it is a word that
+# goes on after a date ("lands 12-24 then the review"). "from" is no cue: "from 10-12" is a time slot.
 _CUE = r"(?:on|by|since|until|till|through|before|after|due|dated|as of|week of|starting|ending|ends|starts|lands?|ships?|shipped|landed|moved|opened|closed|sent|signed|launch(?:es|ed)?|live)"
-# after a cue word, a unit or a clock word after the pair makes it a count or a time slot ("after 10-12 weeks")
-_UNIT = r"(?!\s*(?:%|percent|people|persons|pax|weeks?|days?|months?|years?|yrs?|minutes?|mins?|hours?|hrs?|slots?|seats?|am|pm|o'?clock)(?![a-z]))"
+_GOES_ON = r"(?:to|and|or|through|then|at|onwards?|when|while|so|but|we|they|he|she|it|i|you|with|for|in)"
+_NOT_COUNTED = r"(?!\s*%)(?!\s+(?!" + _GOES_ON + r"\b)[a-z])"
 PIECE_DATE = re.compile(
-    r"(?im)\b" + _CUE + r"\s+(?:the\s+)?" + _MMDD + _UNIT
+    r"(?i)\b" + _CUE + r"\s+(?:the\s+)?" + _MMDD + _NOT_COUNTED
     + r"|" + _MMDD + r",?\s+(?:at\s+)?\d{1,2}(?::\d\d)?\s?(?:am|pm)\b"
-    + r"|^[ \t#*>|-]*" + _MMDD + r"\s*[:)]\s"
-    + r"|(?<!age )(?<!ages )(?<!aged )(?<!grade )(?<!grades )[(\[]" + _MMDD + r"[)\]]"
     + r"|\b(?:his|her|their|your|our|my)\s+" + _MMDD + r"\s+(?:note|notes|words|ask|call|meeting|sync|message|email|answer|send|review|deck|plan|draft)\b"
 )
-
 
 def check_piece_tells(text):
     """BLOCK: log-style mm-dd dates in a piece other people read."""
