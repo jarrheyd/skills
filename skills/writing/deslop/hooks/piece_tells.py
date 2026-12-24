@@ -19,11 +19,13 @@ _MMDD = r"(?<![\d/.:-])(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])(?![\d/-]|[.:]\d
 # A count range ("10-12 people", "05-10 minutes") shares the shape, so only a date's own company counts:
 # a word that comes before a date ("from" left out: "from 10-12" is a time slot), a clock time after it, a log line that opens on it, or it alone in brackets.
 _CUE = r"(?:on|by|since|until|till|through|before|after|due|dated|as of|week of|starting|ending|ends|starts|lands?|ships?|shipped|landed|moved|opened|closed|sent|signed|launch(?:es|ed)?|live)"
+# after a cue word, a unit or a clock word after the pair makes it a count or a time slot ("after 10-12 weeks")
+_UNIT = r"(?!\s*(?:%|percent|people|persons|pax|weeks?|days?|months?|years?|yrs?|minutes?|mins?|hours?|hrs?|slots?|seats?|am|pm|o'?clock)(?![a-z]))"
 PIECE_DATE = re.compile(
-    r"(?im)\b" + _CUE + r"\s+(?:the\s+)?" + _MMDD
+    r"(?im)\b" + _CUE + r"\s+(?:the\s+)?" + _MMDD + _UNIT
     + r"|" + _MMDD + r",?\s+(?:at\s+)?\d{1,2}(?::\d\d)?\s?(?:am|pm)\b"
-    + r"|^[ \t#*>|-]*" + _MMDD + r"\s*[:)\-]\s"
-    + r"|[(\[]" + _MMDD + r"[)\]]"
+    + r"|^[ \t#*>|-]*" + _MMDD + r"\s*[:)]\s"
+    + r"|(?<!age )(?<!ages )(?<!aged )(?<!grade )(?<!grades )[(\[]" + _MMDD + r"[)\]]"
     + r"|\b(?:his|her|their|your|our|my)\s+" + _MMDD + r"\s+(?:note|notes|words|ask|call|meeting|sync|message|email|answer|send|review|deck|plan|draft)\b"
 )
 

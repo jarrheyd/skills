@@ -10,7 +10,9 @@ DATES = ("Phase 2 lands 12-24, then the review.", "Moved 12-24: the runner plan"
          "Shipped on 12-22.", "Next review (12-28)", "12-24: booking flow live", "Review 12-28 at 3pm")
 PLAIN = ("Teams of 10-12 people work best.", "It takes 05-10 minutes.", "Ships Dec 24.", "2026-12-24 release",
          "Call 0917-123-4567", "ACME\nFlex Savings", "| NAME | ROLE |\n| Ana | PM |", "# FLEX SAVINGS\nWe build it in four months.",
-         "NOTE\nThis is a sentence that ends.", "SCOPE OF WORK\nTwo modules for 12 months", "CHANGE\nCOST (VAT-ex)", "Version 1.0-12 is live", "We meet from 10-12 on Monday.", "Open 10-12:30 daily")
+         "NOTE\nThis is a sentence that ends.", "SCOPE OF WORK\nTwo modules for 12 months", "CHANGE\nCOST (VAT-ex)", "Version 1.0-12 is live", "We meet from 10-12 on Monday.", "Open 10-12:30 daily",
+         "after 10-12 weeks", "grew by 10-12%", "Before 10-12 people sign up", "starting 08-12 years old", "live 01-05 days",
+         "09-12 - Workshop", "Schedule:\n10-12 - Opening", "Ages (10-12)")
 
 
 def test_piece_tells_block_his_lines():
@@ -34,7 +36,9 @@ def test_doc_mode_only():
 def test_short_answer_label():
     for t in ("## The short answer", "The short answer: we ship in March.", "**Short version:** two weeks", "Here's the short answer: yes"):
         assert H.check_banned_phrases(t), t
-    for t in ("Give a short answer to each question.", "the answer is short", "a shorter version ships first"):
+    for t in ("Give a short answer to each question.", "the answer is short", "a shorter version ships first",
+              "The short version is 30 seconds for reels.", "The long version is in the appendix.", "quick version is up, check it",
+              "Quick version-control tips", "The short answer-key"):
         assert not H.check_banned_phrases(t), t
 
 
