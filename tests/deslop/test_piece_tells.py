@@ -10,7 +10,7 @@ import copy_slop_hook as H  # noqa: E402
 
 # Author notes on reviewed pieces, 12-20 to 12-24: mm-dd dates on deck slides, a "the short answer" heading in a doc.
 DATES = ("Phase 2 lands 12-24, then the review.", "Shipped on 12-22.", "as of 12-20", "sent 12-17",
-         "his 12-23 10:23pm words", "Review 12-28 at 3pm", "lands 12-24 then the review", "Moved on 12-24 to the new plan",
+         "his 12-23 10:23pm words", "Review 12-28 at 3pm", "lands 12-24 then the review", "Moved on 12-24, then the new plan",
          "our 12-17 call", "Launch on 12-24\nOwner: Sam", "Notes 12-23 10:23pm")
 PLAIN = ("Teams of 10-12 people work best.", "It takes 05-10 minutes.", "Ships Dec 24.", "2026-12-24 release",
          "Call 0917-123-4567", "Version 1.0-12 is live", "We meet from 10-12 on Monday.", "Open 10-12:30 daily",
@@ -20,6 +20,7 @@ PLAIN = ("Teams of 10-12 people work best.", "It takes 05-10 minutes.", "Ships D
          "Workshop 09-11, 1pm lunch", "Morning session 09-12\n1pm Lunch", "Workshop 09-12, 12:30pm lunch",
          "Focus on 10-15 Key Accounts", "Based on 10-20 Interviews", "Grow revenue by 10-12 in Q1", "Hire by 10-15 for the pilot",
          "Grow revenue by 10-12.", "Shipped on 12-01", "Grow the team by 10-15.", "Cut churn by 10-20 or more", "Hire by 10-15 to staff the pilot",
+         "Focus on 10-15 or more key accounts", "Based on 10-20 or so interviews", "after 10-14 or more days", "We sent 10-20 to each reviewer",
          "SCOPE OF WORK\nTwo modules for 12 months", "CHANGE\nCOST (VAT-ex)")
 
 
@@ -40,7 +41,7 @@ class PieceTells(unittest.TestCase):
         self.assertFalse(H.run_send_checks(line, "prose"))
 
     def test_short_answer_label(self):
-        for t in ("## The short answer", "The short answer: we ship in March.", "**Short version:** two weeks",
+        for t in ("## The short answer", "The short answer: we ship in March.", "**Short version:** two weeks", "The short answer - no",
                   "Here's the short answer: yes"):
             self.assertTrue(H.check_banned_phrases(t), t)
         for t in ("Give a short answer to each question.", "the answer is short", "a shorter version ships first",

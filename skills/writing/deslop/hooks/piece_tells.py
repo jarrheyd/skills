@@ -1,6 +1,7 @@
 """Tells that only count in a piece other people read: a Doc or deck as doc_audit.py reads it live (the valley's
 driveslop.mjs runs that at every door to his To review, so a new deck a script pushed is read there), the text of a
-batchUpdate push in Bash, and a Docs connector write.
+batchUpdate push in Bash, and a Docs tool call the copy hook reads as a doc send. A Drive connector upload goes
+through artifact_slop_hook.py and skips this; doc_audit.py catches it at the To review door.
 Chat sends, emails, tickets, file writes and deslop_check.py skip these: his own chat sends write dates as 11-19,
 and our notes and briefs (25 of the last 80 files run through deslop_check.py) are full of them.
 
@@ -20,11 +21,11 @@ import re
 _MMDD = r"(?<![\d/.:-])(?:0[1-9]|1[0-2])-(?:1[3-9]|2\d|3[01])(?![\d/-]|[.:]\d)"
 # Even past 12 the shape can be a count ("on 10-15 Key Accounts", "by 10-20 in Q1"), so only a date's own company
 # counts: a cue word before the pair with the sentence or line ending after it, or a word that goes on after a date
-# ("lands 12-24, then the review", "lands 12-24 and ..."); a clock time after it on the same line ("12-24 10:23pm",
+# ("lands 12-24, then the review", "lands 12-24 then ..."; not "to", "and" or "or": "on 10-15 or more accounts"); a clock time after it on the same line ("12-24 10:23pm",
 # "12-28 at 3pm"); or his/our before it and a note word after ("his 12-23 10:23pm words"). "from" and "by" are no
 # cues: "from 10-12" is a time slot and "grow by 10-15" a count.
 _CUE = r"(?:on|since|until|till|through|before|after|due|dated|as of|week of|starting|ending|ends|starts|lands?|ships?|shipped|landed|moved|opened|closed|sent|signed|launch(?:es|ed)?|live)"
-_ENDS = r"(?=[ \t]*(?:$|[.,;:!?)\]])|[ \t]+(?-i:to|and|or|then|so|but|when|while|we|they|it|i|you)\b)"
+_ENDS = r"(?=[ \t]*(?:$|[.,;:!?)\]])|[ \t]+(?-i:then|so|but|when|while|we|they|it|i|you)\b)"
 _CLOCK = r"(?:at[ \t]+\d{1,2}(?::\d\d)?|\d{1,2}:\d\d)[ \t]?(?:am|pm)\b"
 PIECE_DATE = re.compile(
     r"(?im)\b" + _CUE + r"[ \t]+(?:the[ \t]+)?" + _MMDD + _ENDS
