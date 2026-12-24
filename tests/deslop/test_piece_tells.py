@@ -57,10 +57,10 @@ class PieceTells(unittest.TestCase):
         def send(tool_input):
             p = subprocess.run(["python3", os.path.join(HOOKS, "copy_slop_hook.py")], capture_output=True, text=True,
                                input=json.dumps({"tool_name": "mcp__claude_docs__update", "tool_input": tool_input}))
-            return p.returncode
-        self.assertEqual(send({"intent": "apply his 12-23 note to the plan", "content": "We ship the plan in March with the clinic team."}), 0)
-        self.assertEqual(send({"intent": "update the plan", "content": "Phase 2 lands 12-24, then the review."}), 2)
-        self.assertEqual(send({"name": "Revamp plan, lands 12-24", "content": "We ship the plan in March with the clinic team."}), 2)
+            return p.returncode, "date written as our logs write it" in p.stderr
+        self.assertEqual(send({"intent": "apply his 12-23 note to the plan", "content": "We ship the plan in March with the clinic team."}), (0, False))
+        self.assertEqual(send({"intent": "update the plan", "content": "Phase 2 lands 12-24, then the review."}), (2, True))
+        self.assertEqual(send({"name": "Revamp plan, lands 12-24", "content": "We ship the plan in March with the clinic team."}), (2, True))
 
     def test_short_answer_label(self):
         for t in ("## The short answer", "The short answer: we ship in March.", "**Short version:** two weeks", "The short answer - no",

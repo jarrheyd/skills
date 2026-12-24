@@ -581,7 +581,7 @@ BANNED_PHRASES += [
     # His 12-20 note on a client doc (To review): "it is so easy to see this is ai slop as soon as i opened the document
     # and saw 'the short answer' i dont say that at all in my documents or anyone at all. People would just name it
     # summary lol". Real question: does a line open on a 'short answer' label instead of the answer itself?
-    (r"(?i)^[\s>*_-]*(?:\*\*)?(?:here(?:'s|\s+is)\s+)?(?:the\s+)?(?:short\s+(?:answer|version)|quick\s+answer)\b(?:\*\*)?\s*(?:[:.\u2013]|\s-\s|$)", "label lead: 'The short answer' -- he calls it a summary, or just says the answer"),
+    (r"(?i)^[\s>*_-]*(?:\*\*)?(?:here(?:'s|\s+is)\s+)?(?:the\s+)?(?:short\s+(?:answer|version)|quick\s+answer)\b(?:\*\*)?\s*(?:[:.\u2013]|\s-\s|$)", "label lead: 'The short answer' -- call it a summary, or just say the answer"),
 ]
 
 
