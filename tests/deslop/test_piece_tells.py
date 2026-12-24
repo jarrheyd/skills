@@ -22,11 +22,21 @@ PLAIN = ("Teams of 10-12 people work best.", "It takes 05-10 minutes.", "Ships D
          "Workshop 09-11, 1pm lunch", "Morning session 09-12\n1pm Lunch", "Workshop 09-12, 12:30pm lunch", "Workshop 09-13, 12:30pm lunch", "Ages 10-14 at 4pm",
          "Focus on 10-15 Key Accounts", "Based on 10-20 Interviews", "Grow revenue by 10-12 in Q1", "Hire by 10-15 for the pilot",
          "Grow revenue by 10-12.", "Shipped on 12-01", "Grow the team by 10-15.", "Cut churn by 10-20 or more", "Hire by 10-15 to staff the pilot",
-         "Focus on 10-15 or more key accounts", "Based on 10-20 or so interviews", "after 10-14 or more days", "We sent 10-20 to each reviewer",
+         "Focus on 10-15 or more key accounts", "Based on 10-20 or so interviews", "after 10-14 or more days", "We sent 10-20 to each reviewer", "Support is live 09-17, Monday to Friday", "Open until 10-18.",
          "SCOPE OF WORK\nTwo modules for 12 months", "CHANGE\nCOST (VAT-ex)")
 
 
 class PieceTells(unittest.TestCase):
+    def setUp(self):
+        os.environ["DESLOP_HOUSE"] = "1"
+
+    def tearDown(self):
+        os.environ.pop("DESLOP_HOUSE", None)
+
+    def test_house_rule_only(self):
+        os.environ.pop("DESLOP_HOUSE", None)
+        self.assertFalse(check_piece_tells("Contract signed on 12-15."))
+
     def test_log_dates_block(self):
         for t in DATES:
             self.assertTrue(check_piece_tells(t), t)
