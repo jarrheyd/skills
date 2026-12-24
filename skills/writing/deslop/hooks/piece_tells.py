@@ -21,15 +21,15 @@ import re
 _MMDD = r"(?<![\d/.:-])(?:0[1-9]|1[0-2])-(?:1[3-9]|2\d|3[01])(?![\d/-]|[.:]\d)"
 # Even past 12 the shape can be a count ("on 10-15 Key Accounts", "by 10-20 in Q1"), so only a date's own company
 # counts: a cue word before the pair with the sentence or line ending after it, or a word that goes on after a date
-# ("lands 12-24, then the review", "lands 12-24 then ..."; not "to", "and" or "or": "on 10-15 or more accounts"); a clock time after it on the same line ("12-24 10:23pm",
-# "12-28 at 3pm"); or his/our before it and a note word after ("his 12-23 10:23pm words"). "from" and "by" are no
+# ("lands 12-24, then the review", "lands 12-24 then ..."; not "to", "and" or "or": "on 10-15 or more accounts"); a clock time with minutes right after it, our log stamp
+# ("12-23 10:23pm"; "Ages 10-14 at 4pm" and "09-13, 12:30pm lunch" pass); or his/our before it and a note word after ("his 12-23 10:23pm words"). "from" and "by" are no
 # cues: "from 10-12" is a time slot and "grow by 10-15" a count.
 _CUE = r"(?:on|since|until|till|through|before|after|due|dated|as of|week of|starting|ending|ends|starts|lands?|ships?|shipped|landed|moved|opened|closed|sent|signed|launch(?:es|ed)?|live)"
 _ENDS = r"(?=[ \t]*(?:$|[.,;:!?)\]])|[ \t]+(?-i:then|so|but|when|while|we|they|it|i|you)\b)"
-_CLOCK = r"(?:at[ \t]+\d{1,2}(?::\d\d)?|\d{1,2}:\d\d)[ \t]?(?:am|pm)\b"
+_CLOCK = r"\d{1,2}:\d\d[ \t]?(?:am|pm)\b"
 PIECE_DATE = re.compile(
     r"(?im)\b" + _CUE + r"[ \t]+(?:the[ \t]+)?" + _MMDD + _ENDS
-    + r"|" + _MMDD + r",?[ \t]+" + _CLOCK
+    + r"|" + _MMDD + r"[ \t]+" + _CLOCK
     + r"|\b(?:his|her|their|your|our|my)[ \t]+" + _MMDD + r"(?:[ \t]+\d{1,2}(?::\d\d)?[ \t]?(?:am|pm))?[ \t]+(?:note|notes|words|ask|call|meeting|sync|message|email|answer|send|review|deck|plan|draft)\b"
 )
 
