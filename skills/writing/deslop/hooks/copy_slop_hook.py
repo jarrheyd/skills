@@ -20,6 +20,7 @@ except Exception: pass
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from shape_tells import check_shape_tells  # sentence-pair tells flagged 10-29
 from abstract_tells import check_abstract_tells  # abstract and clipped tells flagged 11-11
+from piece_tells import check_piece_tells  # log-style dates in a piece others read, flagged 12-24
 from house import HOUSE  # the author's own taste; off on a shared install
 # File patterns to check
 PROSE_EXTENSIONS = {".md", ".mdx", ".txt", ".html", ".htm"}
@@ -577,6 +578,10 @@ BANNED_PHRASES += [
     # Real question: "does a short sentence only grade the one before it instead of saying a fact?"
     # "the column that holds it" mid-sentence passes; only a sentence that is just <it/that/the X> holds/stands/checks out blocks.
     (r"(?i)(?:^|[.!?:]\s+|[\"'\u201c\u2018>*(]\s*)(?:that|this|it|the\s+[\w'-]+(?:\s+[\w'-]+)?)\s+(?:still\s+)?(?:holds(?:\s+up)?|stands|checks\s+out)\s*[.!](?=\s|$|[\"'\u201d<*)])", "verdict beat: 'That holds.' / 'The date holds.' / 'It checks out.' -- say the fact it rests on, or cut it"),
+    # His 12-20 note on a client doc (To review): "it is so easy to see this is ai slop as soon as i opened the document
+    # and saw 'the short answer' i dont say that at all in my documents or anyone at all. People would just name it
+    # summary lol". Real question: does a line open on a 'short answer' label instead of the answer itself?
+    (r"(?i)^[\s>*_-]*(?:\*\*)?(?:here(?:'s|\s+is)\s+)?(?:the\s+)?(?:short|long|quick)\s+(?:answer|version)\b(?:\*\*)?\s*(?:[:.\-\u2013]|is\b|$)", "label lead: 'The short answer' -- he calls it a summary, or just says the answer"),
 ]
 
 
@@ -1577,10 +1582,13 @@ def check_sweep_lines(body):
 
 
 def run_send_checks(body, mode):
-    """mode 'chat' or 'typed' -> tells only; 'prose' -> full set. Returns list of (line, msg)."""
+    """mode 'chat' or 'typed' -> tells only; 'prose' -> full set; 'doc' -> full set plus piece_tells. Returns list of (line, msg)."""
     emdash = []
     if EM_DASH in body:
         emdash = [(0, f"[BLOCK] em dash present ({body.count(EM_DASH)}x) - banned outright; use a hyphen, comma, or period")]
+    if mode == "doc":
+        # a doc, deck or sheet other people read: the full prose set plus the tells that only count there (piece_tells.py)
+        return run_send_checks(body, "prose") + check_piece_tells(body)
     if mode in ("chat", "typed"):
         return (check_hard_ban(body) + check_banned_phrases(body) + check_curly_quotes(body)
                 + check_middot_separator(body) + check_british_spelling(body) + check_shape_tells(body) + check_abstract_tells(body) + emdash)
@@ -1619,7 +1627,7 @@ def main():
                 else extract_send_body(tool_input, include_subject=(send_mode == "prose")))
         if not body.strip():
             sys.exit(0)
-        blocks = run_send_checks(body, "prose" if send_mode == "doc" else send_mode)
+        blocks = run_send_checks(body, send_mode)
         if blocks:
             label = _short_tool_name(tool_name)
             parts = [f"AI Slop BLOCKED: {len(blocks)} pattern(s) in {label} ({send_mode} send):\n"]
