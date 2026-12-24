@@ -18,7 +18,7 @@ if not os.path.isdir(T):
     print(f"no deslop data at {T}; set DESLOP_DATA")
     sys.exit(1)
 flagged = [l.strip() for l in open(os.path.join(T, "flagged.txt")) if l.strip()]
-missed = [l for l in flagged if not (H.run_send_checks(l, "chat") or H.run_send_checks(l, "prose"))]
+missed = [l for l in flagged if not (H.run_send_checks(l, "chat") or H.run_send_checks(l, "doc"))]
 # Captions he flagged that only read as slop next to their screenshot live in fixtures/captions-*.json with the
 # screen's OCR text (job Jmxsqk31tabc2); they count as flagged lines, blocked when captions.caption_gap holds them.
 import glob, json  # noqa: E401,E402

@@ -1,0 +1,52 @@
+"""Tells that only count in a piece other people read: a Doc or deck as doc_audit.py reads it live (the valley's
+driveslop.mjs runs that at every door to his To review, so a new deck a script pushed is read there), the text of a
+batchUpdate push in Bash, and a Docs tool call the copy hook reads as a doc send. A Drive connector upload goes
+through artifact_slop_hook.py and skips this; doc_audit.py catches it at the To review door.
+Chat sends, emails, tickets, file writes and deslop_check.py skip these: his own chat sends write dates as 11-19,
+and our notes and briefs (25 of the last 80 files run through deslop_check.py) are full of them.
+
+His notes on To review items, week of 12-18 (job Jmy1vcn5e015c, the valley's slop-notes check):
+  12-24, on the valley revamp deck: "Mm-dd and 'now, thent he target' are one of the quick things on the first
+    few slides i can catch as ai tell without reading the content yet"
+Real question: does a reader-facing piece write a date the way our logs do (12-24) instead of the way a person
+does (Dec 24)?
+Not here: an eyebrow line in a doc's plain text (his 12-21 note on a client proposal). Tried on the last 20 Slides
+and Docs that reached To review, it held SOW section headings in caps ("SCOPE OF WORK") and a table's header
+cells, so without the doc's styles it cannot tell an eyebrow from a heading. The design hook keeps it in HTML.
+"""
+import os
+import re
+
+# 12-24, 11-19: two-digit month and a day past 12, not part of an ISO date, a phone number or a longer run of digits.
+# A day of 12 or under is left alone: "10-12" is as often a count range, a time slot or an age band as a date.
+_MMDD = r"(?<![\d/.:-])(?:0[1-9]|1[0-2])-(?:1[3-9]|2\d|3[01])(?![\d/-]|[.:]\d)"
+# Even past 12 the shape can be a count ("on 10-15 Key Accounts", "by 10-20 in Q1"), so only a date's own company
+# counts: a cue word before the pair with the sentence or line ending after it, or a word that goes on after a date
+# ("lands 12-24, then the review", "lands 12-24 then ..."; not "to", "and" or "or": "on 10-15 or more accounts"); a clock time with minutes right after it, our log stamp
+# ("12-23 10:23pm"; "Ages 10-14 at 4pm" and "09-13, 12:30pm lunch" pass); or his/our before it and a note word after ("his 12-23 10:23pm words"). "from", "by", "until"
+# and "live" are no cues: "from 10-12" and "open until 10-18" are hours, "grow by 10-15" a count.
+_CUE = r"(?:on|since|through|before|after|due|dated|as of|week of|starting|ending|ends|starts|lands?|ships?|shipped|landed|moved|opened|closed|sent|signed|launch(?:es|ed)?)"
+_ENDS = r"(?=[ \t]*(?:$|[.,;:!?)\]])|[ \t]+(?-i:then|so|but|when|while|we|they|it|i|you)\b)"
+_CLOCK = r"\d{1,2}:\d\d[ \t]?(?:am|pm)\b"
+PIECE_DATE = re.compile(
+    r"(?im)\b" + _CUE + r"[ \t]+(?:the[ \t]+)?" + _MMDD + _ENDS
+    + r"|" + _MMDD + r"[ \t]+" + _CLOCK
+    + r"|\b(?:his|her|their|your|our|my)[ \t]+" + _MMDD + r"(?:[ \t]+\d{1,2}(?::\d\d)?[ \t]?(?:am|pm))?[ \t]+(?:note|notes|words|ask|call|meeting|sync|message|email|answer|send|review|deck|plan|draft)\b"
+)
+
+
+def _house():
+    # mm-dd is a normal US date: this is one author's taste, so it runs only with house rules on (house.py), read
+    # at call time so a test can switch it
+    data = os.path.expanduser(os.environ.get("DESLOP_DATA", "~/.claude/deslop-data"))
+    return os.environ.get("DESLOP_HOUSE") == "1" or os.path.exists(os.path.join(data, "house-rules.md"))
+
+
+def check_piece_tells(text):
+    """BLOCK: log-style mm-dd dates in a piece other people read. House rule only."""
+    if not _house():
+        return []
+    out = []
+    for m in PIECE_DATE.finditer(text):
+        out.append((text[:m.start()].count("\n") + 1, f"[BLOCK] date written as our logs write it ('{m.group(0).strip()[:40]}') - a reader-facing piece says Dec 24, not 12-24"))
+    return out

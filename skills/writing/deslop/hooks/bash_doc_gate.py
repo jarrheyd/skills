@@ -126,7 +126,7 @@ def main():
         import copy_slop_hook as H
         bad = []
         for t in payload_texts(cmd):
-            for ln, msg in H.run_send_checks(t, "prose"):
+            for ln, msg in H.run_send_checks(t, "doc"):
                 bad.append(f"{t[:60]!r}: {msg}")
             # our working notes in a doc others read (his 11-27 note on the client guide)
             from shape_tells import check_internal_notes
