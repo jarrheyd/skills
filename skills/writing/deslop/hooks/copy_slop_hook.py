@@ -1421,13 +1421,13 @@ DOC_TEXT_KEYS = ("markdown", "text", "content", "body", "title", "name", "intent
 DOC_TAG = re.compile(r"<\?claude[^>]*\?>")
 
 
-def doc_text(tool_input):
-    """Every human-readable string in a doc write payload, block tags stripped."""
+def doc_text(tool_input, skip=()):
+    """Every human-readable string in a doc write payload, block tags stripped. skip: keys left out."""
     out = []
 
     def walk(node, key=None):
         if isinstance(node, str):
-            if key in DOC_TEXT_KEYS or key is None:
+            if (key in DOC_TEXT_KEYS or key is None) and key not in skip:
                 t = DOC_TAG.sub("", node).strip()
                 if len(t.split()) >= 3:
                     out.append(t)
@@ -1627,7 +1627,11 @@ def main():
                 else extract_send_body(tool_input, include_subject=(send_mode == "prose")))
         if not body.strip():
             sys.exit(0)
-        blocks = run_send_checks(body, send_mode)
+        if send_mode == "doc":
+            # the piece tells read only what the doc's readers see, not the call's intent or name
+            blocks = run_send_checks(body, "prose") + check_piece_tells(doc_text(tool_input, skip=("intent", "name")))
+        else:
+            blocks = run_send_checks(body, send_mode)
         if blocks:
             label = _short_tool_name(tool_name)
             parts = [f"AI Slop BLOCKED: {len(blocks)} pattern(s) in {label} ({send_mode} send):\n"]

@@ -40,6 +40,12 @@ class PieceTells(unittest.TestCase):
         self.assertFalse(H.run_send_checks(line, "chat"))
         self.assertFalse(H.run_send_checks(line, "prose"))
 
+    def test_doc_send_skips_call_metadata(self):
+        # a doc write's intent says "his 12-23 note" to the tool, not to the doc's readers
+        clean = H.check_piece_tells(H.doc_text({"intent": "apply his 12-23 note to the plan", "content": "We ship the plan in March."}, skip=("intent", "name")))
+        self.assertFalse(clean)
+        self.assertTrue(H.check_piece_tells(H.doc_text({"intent": "update", "content": "Phase 2 lands 12-24, then the review."}, skip=("intent", "name"))))
+
     def test_short_answer_label(self):
         for t in ("## The short answer", "The short answer: we ship in March.", "**Short version:** two weeks", "The short answer - no",
                   "Here's the short answer: yes"):
