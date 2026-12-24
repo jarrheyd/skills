@@ -15,21 +15,22 @@ cells, so without the doc's styles it cannot tell an eyebrow from a heading. The
 """
 import re
 
-# 12-24, 01-03: two-digit month and day, not part of an ISO date, a phone number or a longer run of digits.
-_MMDD = r"(?<![\d/.:-])(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])(?![\d/-]|[.:]\d)"
-# A count range ("10-12 people", "05-10 minutes"), a time slot ("from 10-12", "10-12: Opening") and an age band
-# ("(10-12)") share the shape, so only a date's own company counts: a cue word before the pair and nothing after it
-# that reads as the thing counted, a clock time after it on the same line ("at 3pm" or "10:23pm"), or his/our before it and a note word after.
-# A lowercase word right after the pair is the thing counted ("on 10-12 key accounts"), unless it is a word that
-# goes on after a date ("lands 12-24 then the review"). "from" is no cue: "from 10-12" is a time slot.
+# 12-24, 11-19: two-digit month and a day past 12, not part of an ISO date, a phone number or a longer run of digits.
+# A day of 12 or under is left alone: "10-12" is as often a count range, a time slot or an age band as a date.
+_MMDD = r"(?<![\d/.:-])(?:0[1-9]|1[0-2])-(?:1[3-9]|2\d|3[01])(?![\d/-]|[.:]\d)"
+# Even past 12 the shape can be a count ("on 10-15 Key Accounts", "by 10-20 in Q1"), so only a date's own company
+# counts: a cue word before the pair with the sentence or line ending after it, or a word that goes on after a date
+# ("lands 12-24, then the review", "lands 12-24 and ..."); a clock time after it on the same line ("12-24 10:23pm",
+# "12-28 at 3pm"); or his/our before it and a note word after ("his 12-23 10:23pm words"). "from" is no cue.
 _CUE = r"(?:on|by|since|until|till|through|before|after|due|dated|as of|week of|starting|ending|ends|starts|lands?|ships?|shipped|landed|moved|opened|closed|sent|signed|launch(?:es|ed)?|live)"
-_GOES_ON = r"(?:to|and|or|through|then|at|onwards?|when|while|so|but|we|they|he|she|it|i|you|with|for|in)"
-_NOT_COUNTED = r"(?![ \t]*%)(?![ \t]+(?!" + _GOES_ON + r"\b)(?-i:[a-z]))"
+_ENDS = r"(?=[ \t]*(?:$|[.,;:!?)\]])|[ \t]+(?-i:to|and|or|then|so|but|when|while|we|they|it|i|you)\b)"
+_CLOCK = r"(?:at[ \t]+\d{1,2}(?::\d\d)?|\d{1,2}:\d\d)[ \t]?(?:am|pm)\b"
 PIECE_DATE = re.compile(
-    r"(?i)\b" + _CUE + r"\s+(?:the\s+)?" + _MMDD + _NOT_COUNTED
-    + r"|" + _MMDD + r",?[ \t]+(?:at[ \t]+\d{1,2}(?::\d\d)?|\d{1,2}:\d\d)[ \t]?(?:am|pm)\b"
-    + r"|\b(?:his|her|their|your|our|my)\s+" + _MMDD + r"\s+(?:note|notes|words|ask|call|meeting|sync|message|email|answer|send|review|deck|plan|draft)\b"
+    r"(?im)\b" + _CUE + r"[ \t]+(?:the[ \t]+)?" + _MMDD + _ENDS
+    + r"|" + _MMDD + r",?[ \t]+" + _CLOCK
+    + r"|\b(?:his|her|their|your|our|my)[ \t]+" + _MMDD + r"(?:[ \t]+\d{1,2}(?::\d\d)?[ \t]?(?:am|pm))?[ \t]+(?:note|notes|words|ask|call|meeting|sync|message|email|answer|send|review|deck|plan|draft)\b"
 )
+
 
 def check_piece_tells(text):
     """BLOCK: log-style mm-dd dates in a piece other people read."""

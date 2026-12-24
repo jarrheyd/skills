@@ -359,7 +359,7 @@ def main(argv):
         for ln, msg in H.run_send_checks(body, "doc") + H.check_interface_narration(body):
             hits.append((i, msg))
         if notes:
-            for ln, msg in H.run_send_checks(notes, "doc"):
+            for ln, msg in H.run_send_checks(notes, "prose"):  # speaker notes are the presenter's own working text
                 hits.append((i, "speaker notes: " + msg))
     heads = [(i, l[0]) for i, l, _ in pages if l]
     colon = [(i, h) for i, h in heads if re.match(r"^[^:]{2,40}: \S", h)]
