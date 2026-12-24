@@ -1,4 +1,6 @@
+import json
 import os
+import subprocess
 import sys
 import unittest
 
@@ -40,11 +42,15 @@ class PieceTells(unittest.TestCase):
         self.assertFalse(H.run_send_checks(line, "chat"))
         self.assertFalse(H.run_send_checks(line, "prose"))
 
-    def test_doc_send_skips_call_metadata(self):
-        # a doc write's intent says "his 12-23 note" to the tool, not to the doc's readers
-        clean = H.check_piece_tells(H.doc_text({"intent": "apply his 12-23 note to the plan", "content": "We ship the plan in March."}, skip=("intent", "name")))
-        self.assertFalse(clean)
-        self.assertTrue(H.check_piece_tells(H.doc_text({"intent": "update", "content": "Phase 2 lands 12-24, then the review."}, skip=("intent", "name"))))
+    def test_doc_send_end_to_end(self):
+        # a doc write's intent says "his 12-23 note" to the tool, not to the doc's readers; its content and title do
+        def send(tool_input):
+            p = subprocess.run(["python3", os.path.join(HOOKS, "copy_slop_hook.py")], capture_output=True, text=True,
+                               input=json.dumps({"tool_name": "mcp__claude_docs__update", "tool_input": tool_input}))
+            return p.returncode
+        self.assertEqual(send({"intent": "apply his 12-23 note to the plan", "content": "We ship the plan in March with the clinic team."}), 0)
+        self.assertEqual(send({"intent": "update the plan", "content": "Phase 2 lands 12-24, then the review."}), 2)
+        self.assertEqual(send({"name": "Revamp plan, lands 12-24", "content": "We ship the plan in March with the clinic team."}), 2)
 
     def test_short_answer_label(self):
         for t in ("## The short answer", "The short answer: we ship in March.", "**Short version:** two weeks", "The short answer - no",

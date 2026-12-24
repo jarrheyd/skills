@@ -1628,8 +1628,8 @@ def main():
         if not body.strip():
             sys.exit(0)
         if send_mode == "doc":
-            # the piece tells read only what the doc's readers see, not the call's intent or name
-            blocks = run_send_checks(body, "prose") + check_piece_tells(doc_text(tool_input, skip=("intent", "name")))
+            # the piece tells read only what the doc's readers see, not the call's intent (a note to the tool)
+            blocks = run_send_checks(body, "prose") + check_piece_tells(doc_text(tool_input, skip=("intent",)))
         else:
             blocks = run_send_checks(body, send_mode)
         if blocks:
