@@ -80,7 +80,9 @@ class ProvenanceDates(unittest.TestCase):
              "As presented in Sept 4, the plan holds.", "Per our Oct 23 deck, we propose two phases.",
              "We shared the deck on October 27th.", "Since our Oct 23rd deck, the scope has not moved.",
              "As we discussed on Oct 23, the plan holds.", "- We shared the deck on Oct 23", "We also shared the deck on Oct 23.",
-             "We've shared the deck on Oct 23.", "As discussed in our Oct 23 call, phase 1 starts first.")
+             "We've shared the deck on Oct 23.", "As discussed in our Oct 23 call, phase 1 starts first.",
+             "We presented both concepts on Oct 23 and the client picked one.", "We shared the deck on Oct 23 with your team.",
+             "As we discussed on Oct 23 with Maria, the plan holds.", "We presented in Sept 4 and the client agreed.")
     PLAIN = ("We agreed on decision 2.", "We aligned on market 3 first.", "Ships Dec 24.", "Phase 2 starts March 3.",
              "We sent 10 invites.", "Contract signed on 12-15.", "Final concepts presented on Jan 15.",
              "Invoices are sent on June 1.", "Kickoff: the Jan 15 workshop", "We will present on Jan 15.",
@@ -104,7 +106,9 @@ class ProvenanceDates(unittest.TestCase):
 
     def test_chat_mode_skips_it(self):
         # a chat to someone who was in the meeting is fine; only docs others read get this check
-        self.assertFalse([h for h in H.run_send_checks("we agreed on Dec 3 so go ahead", "chat") if "past meeting" in h[1]])
+        line = "we agreed on Dec 3."
+        self.assertTrue([h for h in H.run_send_checks(line, "doc") if "past meeting" in h[1]])
+        self.assertFalse([h for h in H.run_send_checks(line, "chat") if "past meeting" in h[1]])
 
 if __name__ == "__main__":
     unittest.main()

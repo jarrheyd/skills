@@ -53,10 +53,10 @@ _MON = r"(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug
 # not a reference. So the verb needs a person opening the clause or "as" before it ("we shared ... on Oct 27", "as we
 # discussed on Oct 23"), or "last" before the month; a dated meeting needs "since", "per" or "as discussed in" and an
 # owner ("per our Oct 23 deck"). The gap between verb and date stops at a clause break or a word that starts a new step
-# ("We shared both concepts and the final review is on Jan 15", "We agreed to launch on Jan 15" pass), and a month and
-# number followed by a word is a count ("We presented in March 3 concepts").
+# ("We shared both concepts and the final review is on Jan 15", "We agreed to launch on Jan 15" pass), and after "in" a month and
+# number followed by a noun is a count ("We presented in March 3 concepts").
 PROVENANCE_DATE = re.compile(
-    r"(?im)(?:(?:^[ \t]*(?:[-*\u2022][ \t]+)?|(?<=[.!?;:,][ \t]))(?:we|i|you|they)(?:'ve|\s+(?:also|already|have|had))?|\bas(?:\s+(?:we|i|you|they))?)\s+(?:shared|presented|showed|sent|discussed|agreed|aligned|walked [\w ]{1,20} through)\b(?:(?!\b(?:and|but|is|are|will|to|lands?|ships?|due)\b)[^.,;\n]){0,60}?\b(?:on|in)\s+" + _MON + r"\s+\d{1,2}(?:st|nd|rd|th)?\b(?![ \t]+[a-z])"
+    r"(?im)(?:(?:^[ \t]*(?:[-*\u2022][ \t]+)?|(?<=[.!?;:,][ \t]))(?:we|i|you|they)(?:'ve|\s+(?:also|already|have|had))?|\bas(?:\s+(?:we|i|you|they))?)\s+(?:shared|presented|showed|sent|discussed|agreed|aligned|walked [\w ]{1,20} through)\b(?:(?!\b(?:and|but|is|are|will|to|lands?|ships?|due)\b)[^.,;\n]){0,60}?(?:\bon\s+" + _MON + r"\s+\d{1,2}(?:st|nd|rd|th)?\b|\bin\s+" + _MON + r"\s+\d{1,2}(?:st|nd|rd|th)?\b(?![ \t]+(?!(?:and|with|to|for|but|so|when)\b)[a-z]))"
     r"|\b(?:shared|presented|showed|sent|discussed|agreed|aligned)\b[^.\n]{0,60}?\blast\s+" + _MON + r"\s+\d{1,2}(?:st|nd|rd|th)?\b"
     r"|\bbased on what we (?:shared|discussed|presented|showed|agreed)\b"
     r"|\b(?:since|per|as\s+(?:shared|presented|discussed|agreed|aligned)\s+(?:in|at|on|during))\s+(?:our|your)\s+" + _MON + r"\s+\d{1,2}(?:st|nd|rd|th)?\s+(?:concept|deck|call|meeting|sync|direction|presentation|workshop)\b")
