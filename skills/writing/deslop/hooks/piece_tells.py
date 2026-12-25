@@ -9,7 +9,8 @@ His notes on To review items, week of 12-18 (job Jmy1vcn5e015c, the valley's slo
   12-24, on the valley revamp deck: "Mm-dd and 'now, thent he target' are one of the quick things on the first
     few slides i can catch as ai tell without reading the content yet"
 Real question: does a reader-facing piece write a date the way our logs do (12-24) instead of the way a person
-does (Dec 24)?
+does (Dec 24)? House rule only.
+Also here, for every install: a line that leans on a past meeting the reader never saw (check_provenance_dates below).
 Not here: an eyebrow line in a doc's plain text (his 12-21 note on a client proposal). Tried on the last 20 Slides
 and Docs that reached To review, it held SOW section headings in caps ("SCOPE OF WORK") and a table's header
 cells, so without the doc's styles it cannot tell an eyebrow from a heading. The design hook keeps it in HTML.
@@ -42,11 +43,35 @@ def _house():
     return os.environ.get("DESLOP_HOUSE") == "1" or os.path.exists(os.path.join(data, "house-rules.md"))
 
 
+# 12-21 keeper, the 5th note on it (a client proposal): "referencing sources, specific dates, etc for a specific document
+#   is such an AI slop ... If i was the president and i see 'based on what we shared last oct 23' like what is that".
+# Real question: does the piece lean on a past meeting or deck the outside reader never saw, instead of standing on its own?
+# Here, not in shape_tells: a chat or email to someone who was in that meeting ("we agreed on Dec 3") is fine. Any reader
+# sees this one, so it runs with house rules off too. A month counts only as a whole word, full or short, so "agreed on decision 2" passes.
+_MON = r"(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\b\.?"
+# Past only: a schedule line in a SOW ("Final concepts presented on Jan 15", "following our Jan 15 workshop") is a plan,
+# not a reference. So the verb needs a person opening the clause or "as" before it ("we shared ... on Oct 27", "as we
+# discussed on Oct 23"), or "last" before the month; a dated meeting needs "since", "per" or "as discussed in" and an
+# owner ("per our Oct 23 deck"). The gap between verb and date stops at a clause break or a word that starts a new step
+# ("We shared both concepts and the final review is on Jan 15", "We agreed to launch on Jan 15" pass), and after "in" a month and
+# number followed by a noun is a count ("We presented in March 3 concepts").
+PROVENANCE_DATE = re.compile(
+    r"(?im)(?:(?:^[ \t]*(?:[-*\u2022][ \t]+)?|(?<=[.!?;:,][ \t]))(?:(?:last (?:week|month)|earlier|then|previously|recently|(?:a|one|two|three) weeks? ago)[ \t,]+)?(?:we|i|you|they)(?:'ve|\s+(?:also|already|have|had))?|\bas(?:\s+(?:we|i|you|they))?)\s+(?:shared|presented|showed|sent|discussed|agreed|aligned|walked [\w ]{1,20} through)\b(?:(?!\b(?:and|but|is|are|will|before|after|so|then|until|when|(?:to|for)\s+(?!(?:the|your|our|you|them|us|him|her|their|its|a|an|all|both)\b)[a-z]+|lands?|ships?|due|starts?|begins?|goes)\b)[^.,;\n]){0,60}?(?:\bon\s+" + _MON + r"\s+\d{1,2}(?:st|nd|rd|th)?\b|\bin\s+" + _MON + r"\s+\d{1,2}(?:st|nd|rd|th)?\b(?![ \t]+(?!(?:and|with|to|for|but|so|when)\b)[a-z]))"
+    r"|\b(?:shared|presented|showed|sent|discussed|agreed|aligned)\b[^.\n]{0,60}?\blast\s+" + _MON + r"\s+\d{1,2}(?:st|nd|rd|th)?\b"
+    r"|\bbased on what we (?:shared|discussed|presented|showed|agreed)\b"
+    r"|\b(?:since|per|as\s+(?:shared|presented|discussed|agreed|aligned)\s+(?:in|at|on|during))\s+(?:our|your)\s+" + _MON + r"\s+\d{1,2}(?:st|nd|rd|th)?\s+(?:concept|deck|call|meeting|sync|direction|presentation|workshop)\b")
+
+
+def check_provenance_dates(text):
+    return [(text[:m.start()].count("\n") + 1, f"[BLOCK] leans on a past meeting or date the reader never saw ('{m.group(0).strip()[:60]}') - say the thing itself so the piece stands on its own")
+            for m in PROVENANCE_DATE.finditer(text)]
+
+
 def check_piece_tells(text):
-    """BLOCK: log-style mm-dd dates in a piece other people read. House rule only."""
+    """BLOCK: lines leaning on a past meeting (any reader), and log-style mm-dd dates (house rule), in a piece others read."""
+    out = check_provenance_dates(text)
     if not _house():
-        return []
-    out = []
+        return out
     for m in PIECE_DATE.finditer(text):
         out.append((text[:m.start()].count("\n") + 1, f"[BLOCK] date written as our logs write it ('{m.group(0).strip()[:40]}') - a reader-facing piece says Dec 24, not 12-24"))
     return out
