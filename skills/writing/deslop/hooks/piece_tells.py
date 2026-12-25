@@ -54,7 +54,7 @@ _MON = r"(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug
 # The person opens the clause ("Assets you sent by Friday go to print on Jan 15" is a plan). The gap between verb and date stops at a clause break or a word that starts a new claim ("We shared both concepts and the
 # final review is on Jan 15" passes).
 PROVENANCE_DATE = re.compile(
-    r"(?im)(?:(?:^[ \t]*(?:[-*\u2022][ \t]+)?|(?<=[.!?;:,][ \t]))(?:we|i|you|they)(?:'ve|\s+(?:also|already|have|had))?|\bas(?:\s+(?:we|i|you|they))?)\s+(?:shared|presented|showed|sent|discussed|agreed|aligned|walked [\w ]{1,20} through)\b(?:(?!\b(?:and|but|is|are|will|lands?|ships?|due)\b)[^.,;\n]){0,60}?\b(?:on|in)\s+" + _MON + r"\s+\d{1,2}(?:st|nd|rd|th)?\b"
+    r"(?im)(?:(?:^[ \t]*(?:[-*\u2022][ \t]+)?|(?<=[.!?;:,][ \t]))(?:we|i|you|they)(?:'ve|\s+(?:also|already|have|had))?|\bas(?:\s+(?:we|i|you|they))?)\s+(?:shared|presented|showed|sent|discussed|agreed|aligned|walked [\w ]{1,20} through)\b(?:(?!\b(?:and|but|is|are|will|to|lands?|ships?|due)\b)[^.,;\n]){0,60}?\b(?:on|in)\s+" + _MON + r"\s+\d{1,2}(?:st|nd|rd|th)?\b"
     r"|\b(?:shared|presented|showed|sent|discussed|agreed|aligned)\b[^.\n]{0,60}?\blast\s+" + _MON + r"\s+\d{1,2}(?:st|nd|rd|th)?\b"
     r"|\bbased on what we (?:shared|discussed|presented|showed|agreed)\b"
     r"|\b(?:following|since|per|as\s+(?:shared|presented|discussed|agreed|aligned)\s+(?:in|at|on|during))\s+(?:our|your)\s+" + _MON + r"\s+\d{1,2}(?:st|nd|rd|th)?\s+(?:concept|deck|call|meeting|sync|direction|presentation|workshop)\b")

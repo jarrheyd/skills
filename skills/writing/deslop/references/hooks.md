@@ -1,6 +1,6 @@
 # Which hook reads what, and the files behind them
 
-Moved out of SKILL.md on Dec 24 so the skill loads the judgment rules and this loads on demand.
+SKILL.md holds the judgment rules; this file loads on demand.
 
 ## How it runs
 

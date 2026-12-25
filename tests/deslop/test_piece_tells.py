@@ -87,7 +87,8 @@ class ProvenanceDates(unittest.TestCase):
              "Final files ship after the Jan 15 workshop.", "In the Jan 15 workshop we walk the team through both concepts.",
              "Outputs from the Jan 15 workshop feed phase 2.",
              "We shared both concepts and the final review is on Jan 15.", "Revisions you sent by Friday land on Jan 15.",
-             "Assets you sent by Friday go to print on Jan 15.", "Content they shared at kickoff goes live on Jan 15.")
+             "Assets you sent by Friday go to print on Jan 15.", "Content they shared at kickoff goes live on Jan 15.",
+             "We agreed to launch on Jan 15.", "They agreed to sign on Feb 3.")
 
     def test_leaning_lines_block_with_house_off(self):
         env = {k: v for k, v in os.environ.items() if k != "DESLOP_HOUSE"}
