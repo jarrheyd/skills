@@ -560,3 +560,9 @@ His words, 12-20 on a client doc: "it is so easy to see this is ai slop as soon 
 - House rule (house.py): blocks a date written as our logs write it ("lands 12-24", "his 12-23 note", "12-24 10:23pm") only in the text of a piece other people read (day past 12; doc_audit.py leaves speaker notes alone): doc_audit.py on a live Doc or deck, all text of a batchUpdate push (speaker notes included, so a push is stricter than the audit), a Docs tool call the copy hook reads as a doc send (a Drive connector upload is caught by doc_audit.py at the To review door). Fix: Dec 24.
 - Passes: count ranges ("10-12 people", "on 10-12 key accounts"), time slots ("from 10-12", "10-12: Opening"), age bands ("(10-12)"), any pair with a day of 12 or under, ISO dates, chat sends, emails, tickets, file writes and deslop_check.py (our notes use mm-dd).
 - Hook: piece_tells.check_piece_tells via run_send_checks(body, "doc"); tests in tests/deslop/test_piece_tells.py.
+
+## Lines that lean on a past meeting (2026-12-26)
+His words, 12-21 on a client proposal: "referencing sources, specific dates, etc for a specific document is such an AI slop ... If i was the president and i see 'based on what we shared last oct 23' like what is that".
+- Blocks, in a Doc or deck others read and with house rules off too: "based on what we shared", a shared/presented/sent/agreed/aligned verb followed by "on", "last" or "in" and a month name with a day ("we shared a first look on October 27"), and a month and day before a meeting word ("the Oct 23 deck"). Fix: say the thing itself so the piece stands on its own.
+- Passes: whole month names only, so "agreed on decision 2" and "aligned on market 3" pass; a plain future date ("Ships Dec 24"); chat sends, emails, tickets and file writes, since a teammate who was in the meeting knows it.
+- Hook: piece_tells.check_provenance_dates, run by check_piece_tells via run_send_checks(body, "doc"); tests in tests/deslop/test_piece_tells.py.

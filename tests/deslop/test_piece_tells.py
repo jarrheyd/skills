@@ -7,7 +7,7 @@ import unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 HOOKS = os.path.abspath(os.path.join(HERE, "..", "..", "skills", "writing", "deslop", "hooks"))
 sys.path.insert(0, HOOKS)
-from piece_tells import check_piece_tells  # noqa: E402
+from piece_tells import check_piece_tells, check_provenance_dates  # noqa: E402
 import copy_slop_hook as H  # noqa: E402
 
 # Author notes on reviewed pieces, 12-20 to 12-24: mm-dd dates on deck slides, a "the short answer" heading in a doc.
@@ -71,6 +71,31 @@ class PieceTells(unittest.TestCase):
                   "quick version is up, check it", "Quick version-control tips", "The short answer-key"):
             self.assertFalse(H.check_banned_phrases(t), t)
 
+
+
+class ProvenanceDates(unittest.TestCase):
+    # 12-21 note on a client proposal: a piece that leans on a past meeting the reader never saw
+    LEANS = ("based on what we shared last oct 23", "We shared a first look with the client on October 27.",
+             "As presented in Sept 4, the plan holds.", "Following the Oct 23 deck, we propose two phases.")
+    PLAIN = ("We agreed on decision 2.", "We aligned on market 3 first.", "Ships Dec 24.", "Phase 2 starts March 3.",
+             "We sent 10 invites.", "Contract signed on 12-15.")
+
+    def test_leaning_lines_block_with_house_off(self):
+        os.environ.pop("DESLOP_HOUSE", None)
+        os.environ["DESLOP_DATA"] = "/nonexistent-deslop-data"
+        try:
+            for t in self.LEANS:
+                self.assertTrue(check_piece_tells(t), t)
+        finally:
+            os.environ.pop("DESLOP_DATA", None)
+
+    def test_plain_lines_pass(self):
+        for t in self.PLAIN:
+            self.assertFalse(check_provenance_dates(t), t)
+
+    def test_chat_mode_skips_it(self):
+        # a chat to someone who was in the meeting is fine; only docs others read get this check
+        self.assertFalse([h for h in H.run_send_checks("we agreed on Dec 3 so go ahead", "chat") if "past meeting" in h[1]])
 
 if __name__ == "__main__":
     unittest.main()

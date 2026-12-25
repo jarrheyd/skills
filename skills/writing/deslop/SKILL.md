@@ -51,6 +51,7 @@ Every pattern is a regex in `copy_slop_hook.py`; the literal list, with fixes, i
 - False choices: the opposing shutdown (you do not need X, you need Y), the philosophical reduction (X is not Y, it is Z), and the no-X-no-Y-just-Z slogan.
 - Rhythm: a paragraph of four or more sentences all the same length; emoji used as bullets or line openers.
 - Sentence-pair shapes (`hooks/shape_tells.py`, in files, drafts and chat): a denial flipped by a pronoun that repeats the denied verb, a label-colon antithesis (a "Today:" line answered by a "Next:" line), mirrored short clauses on the same two-word head, a run of three or more verbless number fragments, a two-beat number label before a colon, and a concession revealed with "they just".
+- In a Doc or deck others read (`hooks/piece_tells.py`): a line leaning on a past meeting the reader never saw ("based on what we shared last Oct 23").
 - Density per 500 words: the tier-one AI vocabulary at more than one, the tier-two set at more than two.
 
 ## What the design hook blocks

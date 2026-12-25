@@ -28,7 +28,7 @@ Every line a reader flags as slop becomes a regression case. `scripts/deslop_che
 | `hooks/design_slop_hook.py` | Visual gate |
 | `hooks/artifact_slop_hook.py` | Artifact and Drive connector gate |
 | `hooks/shape_tells.py` | Sentence-pair shapes, imported by the copy gate |
-| `hooks/piece_tells.py` | House rule: log-style dates (12-24) in a Doc or deck others read, run on doc sends, Bash pushes and `doc_audit.py` |
+| `hooks/piece_tells.py` | Tells that count only in a Doc or deck others read: a line leaning on a past meeting the reader never saw, and (house rule) log-style dates like 12-24 |
 | `hooks/bash_doc_gate.py` | Bash gate for document pushes and heredoc writes |
 | `scripts/deslop_check.py` | Command-line check, learn mode, push stamp |
 | `scripts/regress.py` | Flagged lines must block, the author's sends must pass |

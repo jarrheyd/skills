@@ -42,11 +42,28 @@ def _house():
     return os.environ.get("DESLOP_HOUSE") == "1" or os.path.exists(os.path.join(data, "house-rules.md"))
 
 
+# 12-21 keeper, the 5th note on it (a client proposal): "referencing sources, specific dates, etc for a specific document
+#   is such an AI slop ... If i was the president and i see 'based on what we shared last oct 23' like what is that".
+# Real question: does the piece lean on a past meeting or deck the outside reader never saw, instead of standing on its own?
+# Here, not in shape_tells: a chat or email to someone who was in that meeting ("we agreed on Dec 3") is fine. Any reader
+# sees this one, so it runs with house rules off too. Whole month names only, so "agreed on decision 2" passes.
+_MON = r"(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\b\.?"
+PROVENANCE_DATE = re.compile(
+    r"(?i)\b(?:shared|presented|showed|sent|discussed|agreed|aligned|walked [\w ]{1,20} through)\b[^.\n]{0,60}?\b(?:on|last|in)\s+" + _MON + r"\s+\d{1,2}\b"
+    r"|\bbased on what we (?:shared|discussed|presented|showed|agreed)\b"
+    r"|\b" + _MON + r"\s+\d{1,2}\s+(?:concept|deck|call|meeting|sync|direction|presentation|workshop)\b")
+
+
+def check_provenance_dates(text):
+    return [(text[:m.start()].count("\n") + 1, f"[BLOCK] leans on a past meeting or date the reader never saw ('{m.group(0).strip()[:60]}') - say the thing itself so the piece stands on its own")
+            for m in PROVENANCE_DATE.finditer(text)]
+
+
 def check_piece_tells(text):
-    """BLOCK: log-style mm-dd dates in a piece other people read. House rule only."""
+    """BLOCK: lines leaning on a past meeting (any reader), and log-style mm-dd dates (house rule), in a piece others read."""
+    out = check_provenance_dates(text)
     if not _house():
-        return []
-    out = []
+        return out
     for m in PIECE_DATE.finditer(text):
         out.append((text[:m.start()].count("\n") + 1, f"[BLOCK] date written as our logs write it ('{m.group(0).strip()[:40]}') - a reader-facing piece says Dec 24, not 12-24"))
     return out
