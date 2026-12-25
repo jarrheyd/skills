@@ -9,7 +9,8 @@ His notes on To review items, week of 12-18 (job Jmy1vcn5e015c, the valley's slo
   12-24, on the valley revamp deck: "Mm-dd and 'now, thent he target' are one of the quick things on the first
     few slides i can catch as ai tell without reading the content yet"
 Real question: does a reader-facing piece write a date the way our logs do (12-24) instead of the way a person
-does (Dec 24)?
+does (Dec 24)? House rule only.
+Also here, for every install: a line that leans on a past meeting the reader never saw (check_provenance_dates below).
 Not here: an eyebrow line in a doc's plain text (his 12-21 note on a client proposal). Tried on the last 20 Slides
 and Docs that reached To review, it held SOW section headings in caps ("SCOPE OF WORK") and a table's header
 cells, so without the doc's styles it cannot tell an eyebrow from a heading. The design hook keeps it in HTML.
@@ -48,16 +49,17 @@ def _house():
 # Here, not in shape_tells: a chat or email to someone who was in that meeting ("we agreed on Dec 3") is fine. Any reader
 # sees this one, so it runs with house rules off too. Whole month names only, so "agreed on decision 2" passes.
 _MON = r"(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\b\.?"
-# Past only: a schedule line in a SOW ("Final concepts presented on Jan 15", "the Jan 15 workshop") is a plan, not a
-# reference. So the verb needs a person who did it or "as" before it ("we shared ... on Oct 27", "as presented in Sept 4") or "last" before the month, and a dated
-# meeting needs a word that points back at it and an owner ("following our Oct 23 deck"); "after the Jan 15 workshop" is a plan.
-# The person opens the clause ("Assets you sent by Friday go to print on Jan 15" is a plan). The gap between verb and date stops at a clause break or a word that starts a new claim ("We shared both concepts and the
-# final review is on Jan 15" passes).
+# Past only: a schedule line in a SOW ("Final concepts presented on Jan 15", "following our Jan 15 workshop") is a plan,
+# not a reference. So the verb needs a person opening the clause or "as" before it ("we shared ... on Oct 27", "as we
+# discussed on Oct 23"), or "last" before the month; a dated meeting needs "since", "per" or "as discussed in" and an
+# owner ("per our Oct 23 deck"). The gap between verb and date stops at a clause break or a word that starts a new step
+# ("We shared both concepts and the final review is on Jan 15", "We agreed to launch on Jan 15" pass), and a month and
+# number followed by a word is a count ("We presented in March 3 concepts").
 PROVENANCE_DATE = re.compile(
-    r"(?im)(?:(?:^[ \t]*(?:[-*\u2022][ \t]+)?|(?<=[.!?;:,][ \t]))(?:we|i|you|they)(?:'ve|\s+(?:also|already|have|had))?|\bas(?:\s+(?:we|i|you|they))?)\s+(?:shared|presented|showed|sent|discussed|agreed|aligned|walked [\w ]{1,20} through)\b(?:(?!\b(?:and|but|is|are|will|to|lands?|ships?|due)\b)[^.,;\n]){0,60}?\b(?:on|in)\s+" + _MON + r"\s+\d{1,2}(?:st|nd|rd|th)?\b"
+    r"(?im)(?:(?:^[ \t]*(?:[-*\u2022][ \t]+)?|(?<=[.!?;:,][ \t]))(?:we|i|you|they)(?:'ve|\s+(?:also|already|have|had))?|\bas(?:\s+(?:we|i|you|they))?)\s+(?:shared|presented|showed|sent|discussed|agreed|aligned|walked [\w ]{1,20} through)\b(?:(?!\b(?:and|but|is|are|will|to|lands?|ships?|due)\b)[^.,;\n]){0,60}?\b(?:on|in)\s+" + _MON + r"\s+\d{1,2}(?:st|nd|rd|th)?\b(?![ \t]+[a-z])"
     r"|\b(?:shared|presented|showed|sent|discussed|agreed|aligned)\b[^.\n]{0,60}?\blast\s+" + _MON + r"\s+\d{1,2}(?:st|nd|rd|th)?\b"
     r"|\bbased on what we (?:shared|discussed|presented|showed|agreed)\b"
-    r"|\b(?:following|since|per|as\s+(?:shared|presented|discussed|agreed|aligned)\s+(?:in|at|on|during))\s+(?:our|your)\s+" + _MON + r"\s+\d{1,2}(?:st|nd|rd|th)?\s+(?:concept|deck|call|meeting|sync|direction|presentation|workshop)\b")
+    r"|\b(?:since|per|as\s+(?:shared|presented|discussed|agreed|aligned)\s+(?:in|at|on|during))\s+(?:our|your)\s+" + _MON + r"\s+\d{1,2}(?:st|nd|rd|th)?\s+(?:concept|deck|call|meeting|sync|direction|presentation|workshop)\b")
 
 
 def check_provenance_dates(text):

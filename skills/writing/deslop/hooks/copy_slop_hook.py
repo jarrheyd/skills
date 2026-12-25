@@ -20,7 +20,7 @@ except Exception: pass
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from shape_tells import check_shape_tells  # sentence-pair tells flagged 10-29
 from abstract_tells import check_abstract_tells  # abstract and clipped tells flagged 11-11
-from piece_tells import check_piece_tells  # log-style dates in a piece others read, flagged 12-24
+from piece_tells import check_piece_tells  # tells only a piece others read counts: past-meeting lines (all installs), log-style dates (house)
 from house import HOUSE  # the author's own taste; off on a shared install
 # File patterns to check
 PROSE_EXTENSIONS = {".md", ".mdx", ".txt", ".html", ".htm"}
