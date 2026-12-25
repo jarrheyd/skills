@@ -50,12 +50,12 @@ def _house():
 _MON = r"(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\b\.?"
 # Past only: a schedule line in a SOW ("Final concepts presented on Jan 15", "the Jan 15 workshop") is a plan, not a
 # reference. So the verb needs a person who did it or "as" before it ("we shared ... on Oct 27", "as presented in Sept 4") or "last" before the month, and a dated
-# meeting needs a word that points back at it ("following the Oct 23 deck").
+# meeting needs a word that points back at it and an owner ("following our Oct 23 deck"); "after the Jan 15 workshop" is a plan.
 PROVENANCE_DATE = re.compile(
     r"(?i)\b(?:we|i|you|they|as)\s+(?:shared|presented|showed|sent|discussed|agreed|aligned|walked [\w ]{1,20} through)\b[^.\n]{0,60}?\b(?:on|in)\s+" + _MON + r"\s+\d{1,2}\b"
     r"|\b(?:shared|presented|showed|sent|discussed|agreed|aligned)\b[^.\n]{0,60}?\blast\s+" + _MON + r"\s+\d{1,2}\b"
     r"|\bbased on what we (?:shared|discussed|presented|showed|agreed)\b"
-    r"|\b(?:following|after|since|per|from|in)\s+(?:our|your|the)\s+" + _MON + r"\s+\d{1,2}\s+(?:concept|deck|call|meeting|sync|direction|presentation|workshop)\b")
+    r"|\b(?:following|since|per)\s+(?:our|your)\s+" + _MON + r"\s+\d{1,2}\s+(?:concept|deck|call|meeting|sync|direction|presentation|workshop)\b")
 
 
 def check_provenance_dates(text):
