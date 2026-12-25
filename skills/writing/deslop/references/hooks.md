@@ -4,7 +4,7 @@ Moved out of SKILL.md on Dec 24 so the skill loads the judgment rules and this l
 
 ## How it runs
 
-Two hooks run on every Write, Edit and MultiEdit, one on artifacts. Every hit blocks; there is no warn tier.
+Hooks gate every Write, Edit and MultiEdit, artifact and Drive writes, sends and document pushes from Bash; a reply hook scores chat after it is out. Every hit blocks; there is no warn tier.
 
 - `hooks/copy_slop_hook.py` reads prose files (`.md`, `.mdx`, `.txt`, `.html`) and the string literals of `.ts`, `.tsx`, `.js`, `.jsx`, `.py`.
 - `hooks/design_slop_hook.py` reads `.html`, `.css`, `.scss`, `.tsx`, `.jsx`, `.vue`, `.svelte`.
