@@ -3,6 +3,7 @@ import os
 import subprocess
 import sys
 import unittest
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 HOOKS = os.path.abspath(os.path.join(HERE, "..", "..", "skills", "writing", "deslop", "hooks"))
@@ -78,16 +79,15 @@ class ProvenanceDates(unittest.TestCase):
     LEANS = ("based on what we shared last oct 23", "We shared a first look with the client on October 27.",
              "As presented in Sept 4, the plan holds.", "Following the Oct 23 deck, we propose two phases.")
     PLAIN = ("We agreed on decision 2.", "We aligned on market 3 first.", "Ships Dec 24.", "Phase 2 starts March 3.",
-             "We sent 10 invites.", "Contract signed on 12-15.")
+             "We sent 10 invites.", "Contract signed on 12-15.", "Final concepts presented on Jan 15.",
+             "Invoices are sent on June 1.", "Kickoff: the Jan 15 workshop", "We will present on Jan 15.")
 
     def test_leaning_lines_block_with_house_off(self):
-        os.environ.pop("DESLOP_HOUSE", None)
-        os.environ["DESLOP_DATA"] = "/nonexistent-deslop-data"
-        try:
+        env = {k: v for k, v in os.environ.items() if k != "DESLOP_HOUSE"}
+        env["DESLOP_DATA"] = "/nonexistent-deslop-data"
+        with mock.patch.dict(os.environ, env, clear=True):
             for t in self.LEANS:
                 self.assertTrue(check_piece_tells(t), t)
-        finally:
-            os.environ.pop("DESLOP_DATA", None)
 
     def test_plain_lines_pass(self):
         for t in self.PLAIN:
