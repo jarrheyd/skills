@@ -262,20 +262,6 @@ DECK_NOTE = re.compile(r"(?i)\bevery (?:main )?screen\b[^.\n]{0,40}\bin order\b|
 X_TODAY_TITLE = re.compile(r"(?m)^[ \t#*>-]*[A-Z][\w-]*(?: [A-Z][\w-]*)? today[ \t]*$")
 
 
-# 12-21 keeper, the 5th note on it (a client proposal): "referencing sources, specific dates, etc for a specific document
-#   is such an AI slop ... If i was the president and i see 'based on what we shared last oct 23' like what is that".
-# Real question: does the line lean on a past meeting or deck the outside reader never saw, instead of standing on its own?
-_MON = r"(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?"
-PROVENANCE_DATE = re.compile(r"(?i)\b(?:shared|presented|showed|sent|discussed|agreed|aligned|walked [\w ]{1,20} through)\b[^.\n]{0,60}?\b(?:on|last|in)\s+" + _MON + r"\s+\d{1,2}\b"
-                             r"|\bbased on what we (?:shared|discussed|presented|showed|agreed)\b"
-                             r"|\b" + _MON + r"\s+\d{1,2}\s+(?:concept|deck|call|meeting|sync|direction|presentation|workshop)\b")
-
-
-def check_provenance_dates(text):
-    return [(text[:m.start()].count("\n") + 1, f"[BLOCK] leans on a past meeting or date the reader never saw ('{m.group(0).strip()[:60]}') - say the thing itself so the piece stands on its own")
-            for m in PROVENANCE_DATE.finditer(text)]
-
-
 def check_title_tells(text):
     out = []
     for rx, why in ((REAL_X_MORE_THAN, "'the real X, more than Y' reveal"), (WH_COMMA_TITLE, "wh-clause title with a comma tail"),
@@ -291,4 +277,4 @@ def check_shape_tells(text):
     return (check_negation_flip(text) + check_mirrored_pair(text)
             + check_fragment_run(text) + check_concede_reveal(text) + check_self_grading(text)
             + check_paperwork(text) + check_location_pitch(text) + check_parked_open_items(text) + check_slogan_title(text) + check_phrase_pair(text)
-            + check_title_tells(text) + check_provenance_dates(text))
+            + check_title_tells(text))
