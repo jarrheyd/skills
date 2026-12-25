@@ -47,7 +47,7 @@ def _house():
 #   is such an AI slop ... If i was the president and i see 'based on what we shared last oct 23' like what is that".
 # Real question: does the piece lean on a past meeting or deck the outside reader never saw, instead of standing on its own?
 # Here, not in shape_tells: a chat or email to someone who was in that meeting ("we agreed on Dec 3") is fine. Any reader
-# sees this one, so it runs with house rules off too. Whole month names only, so "agreed on decision 2" passes.
+# sees this one, so it runs with house rules off too. A month counts only as a whole word, full or short, so "agreed on decision 2" passes.
 _MON = r"(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\b\.?"
 # Past only: a schedule line in a SOW ("Final concepts presented on Jan 15", "following our Jan 15 workshop") is a plan,
 # not a reference. So the verb needs a person opening the clause or "as" before it ("we shared ... on Oct 27", "as we
