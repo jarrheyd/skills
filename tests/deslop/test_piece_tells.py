@@ -82,7 +82,8 @@ class ProvenanceDates(unittest.TestCase):
              "As we discussed on Oct 23, the plan holds.", "- We shared the deck on Oct 23", "We also shared the deck on Oct 23.",
              "We've shared the deck on Oct 23.", "As discussed in our Oct 23 call, phase 1 starts first.",
              "We presented both concepts on Oct 23 and the client picked one.", "We shared the deck on Oct 23 with your team.",
-             "As we discussed on Oct 23 with Maria, the plan holds.", "We presented in Sept 4 and the client agreed.")
+             "As we discussed on Oct 23 with Maria, the plan holds.", "We presented in Sept 4 and the client agreed.",
+             "Last week we shared the deck on Oct 23.", "Then we presented both concepts on Oct 23.")
     PLAIN = ("We agreed on decision 2.", "We aligned on market 3 first.", "Ships Dec 24.", "Phase 2 starts March 3.",
              "We sent 10 invites.", "Contract signed on 12-15.", "Final concepts presented on Jan 15.",
              "Invoices are sent on June 1.", "Kickoff: the Jan 15 workshop", "We will present on Jan 15.",
@@ -91,7 +92,8 @@ class ProvenanceDates(unittest.TestCase):
              "We shared both concepts and the final review is on Jan 15.", "Revisions you sent by Friday land on Jan 15.",
              "Assets you sent by Friday go to print on Jan 15.", "Content they shared at kickoff goes live on Jan 15.",
              "We agreed to launch on Jan 15.", "They agreed to sign on Feb 3.",
-             "Final files ship following our Jan 15 workshop.", "We presented in March 3 concepts, and the client picked one.")
+             "Final files ship following our Jan 15 workshop.", "We shared both concepts before the final review on Jan 15.",
+             "We aligned on scope before kickoff on Jan 15.", "We sent the brief so kickoff starts on Jan 15.", "We presented in March 3 concepts, and the client picked one.")
 
     def test_leaning_lines_block_with_house_off(self):
         env = {k: v for k, v in os.environ.items() if k != "DESLOP_HOUSE"}
