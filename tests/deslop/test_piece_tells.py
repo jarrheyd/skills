@@ -83,7 +83,9 @@ class ProvenanceDates(unittest.TestCase):
              "We've shared the deck on Oct 23.", "As discussed in our Oct 23 call, phase 1 starts first.",
              "We presented both concepts on Oct 23 and the client picked one.", "We shared the deck on Oct 23 with your team.",
              "As we discussed on Oct 23 with Maria, the plan holds.", "We presented in Sept 4 and the client agreed.",
-             "Last week we shared the deck on Oct 23.", "Then we presented both concepts on Oct 23.")
+             "Last week we shared the deck on Oct 23.", "Then we presented both concepts on Oct 23.",
+             "We sent the deck to your team on Oct 23.", "We presented the plan to the board on Oct 23.",
+             "We presented the concepts for your team on Oct 23.")
     PLAIN = ("We agreed on decision 2.", "We aligned on market 3 first.", "Ships Dec 24.", "Phase 2 starts March 3.",
              "We sent 10 invites.", "Contract signed on 12-15.", "Final concepts presented on Jan 15.",
              "Invoices are sent on June 1.", "Kickoff: the Jan 15 workshop", "We will present on Jan 15.",
