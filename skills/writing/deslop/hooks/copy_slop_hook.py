@@ -61,6 +61,7 @@ if _extra_skips:
 
 # Product names that contain a jargon word ("Acme Nexus"): set DESLOP_PRODUCT_PREFIXES to a comma-separated
 # list of the words before it, kept in your own settings so no client name ships here.
+_PRODUCT_PREFIXES = {w.strip().lower() for w in os.environ.get("DESLOP_PRODUCT_PREFIXES", "").split(",") if w.strip()}
 _PRODUCT_LOOKBEHIND = "".join(f"(?<!{re.escape(w.strip().lower())} )" for w in os.environ.get("DESLOP_PRODUCT_PREFIXES", "").split(",") if w.strip())
 
 # ============================================================
@@ -659,6 +660,13 @@ def defined_terms(content):
     return out
 
 
+def _count_word(words, word):
+    """Uses of a flagged word, leaving out a product name that holds it ("Acme Nexus" with DESLOP_PRODUCT_PREFIXES=acme)."""
+    strip = ".,;:!?\"'()"
+    return sum(1 for i, w in enumerate(words)
+               if w.strip(strip) == word and not (i and words[i - 1].strip(strip) in _PRODUCT_PREFIXES))
+
+
 def check_word_density(content):
     """Check for AI-flagged words at excessive density. Returns list of warnings.
     A word the draft defines (defined_terms) is a coined term and is not counted."""
@@ -676,7 +684,7 @@ def check_word_density(content):
     for word in TIER1_WORDS:
         if word in coined:
             continue
-        count = sum(1 for w in words if w.strip(".,;:!?\"'()") == word)
+        count = _count_word(words, word)
         if count > TIER1_THRESHOLD * blocks_of_500:
             warnings.append(f"[DENSITY] '{word}' appears {count}x in {word_count} words - strong AI signal (Tier 1)")
 
@@ -684,7 +692,7 @@ def check_word_density(content):
     for word in TIER2_WORDS:
         if word in coined:
             continue
-        count = sum(1 for w in words if w.strip(".,;:!?\"'()") == word)
+        count = _count_word(words, word)
         if count > TIER2_THRESHOLD * blocks_of_500:
             warnings.append(f"[DENSITY] '{word}' appears {count}x in {word_count} words - moderate AI signal (Tier 2)")
 

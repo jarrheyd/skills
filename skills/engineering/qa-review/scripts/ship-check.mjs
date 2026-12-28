@@ -9,7 +9,8 @@
 // Reads the repo only: package.json deps, tracked files, and source text. No network unless
 // --domain (SPF and DMARC via dig) or --audit (npm audit). OK / WARN / FAIL per item, then the
 // items no scan can prove, for a person to confirm in the verdict. Exit 1 on any FAIL.
-// FAIL is kept for what must never ship: a tracked .env or a live key in the repo.
+// FAIL is kept for what must never ship: a tracked .env, a live key in the repo, a secret in a public env var,
+// open Firebase rules, or a critical audit finding.
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join, extname } from 'node:path';
@@ -60,7 +61,7 @@ if (browserKeys.length) add('WARN', 'Google browser keys', `AIza key in: ${brows
 // the logic attacks (other users' ids, price, role, races, negative amounts) go to "Needs a person".
 const histEnv = sh('git', ['log', '--all', '--diff-filter=A', '--name-only', '--format=']).split('\n').filter((f) => /(^|\/)\.env(\.[\w-]+)?$/.test(f) && !/\.(example|sample|template|dist)$/.test(f));
 if (histEnv.length && !envTracked.length) add('WARN', '.env in git history', `once committed: ${[...new Set(histEnv)].slice(0, 3).join(', ')}`, 'anyone with the repo can read it from history: rotate every key that was in it');
-const PUBLIC_SECRET = /\b(NEXT_PUBLIC|VITE|EXPO_PUBLIC|REACT_APP|PUBLIC|NUXT_PUBLIC)_\w*(SECRET|SERVICE_ROLE|PRIVATE|ADMIN|_SK\b|STRIPE_SECRET|(?:OPENAI|ANTHROPIC|GEMINI)\w*(?:KEY|SECRET|TOKEN))\w*/;
+const PUBLIC_SECRET = /\b(NEXT_PUBLIC|VITE|EXPO_PUBLIC|REACT_APP|PUBLIC|NUXT_PUBLIC)_\w*(SECRET|SERVICE_ROLE|PRIVATE_?KEY|ADMIN_?(KEY|SECRET|TOKEN|PASSWORD)|_SK\b|OPENAI|ANTHROPIC|GEMINI_API|STRIPE_SECRET)\w*/;
 const pubSecret = corpus.filter(([, t]) => PUBLIC_SECRET.test(t)).map(([f, t]) => `${f} (${t.match(PUBLIC_SECRET)[0]})`);
 add(pubSecret.length ? 'FAIL' : 'OK', 'No secret in the browser bundle', pubSecret.length ? pubSecret.slice(0, 3).join(', ') : 'no secret-named public env var', 'a public env var ships to every visitor: move the call to the server and rotate the key');
 const rawHtml = grep(/dangerouslySetInnerHTML|v-html=|\{@html |\.innerHTML\s*=(?!\s*['"`]\s*['"`])/);
@@ -139,8 +140,9 @@ check(readme && text(readme).split('\n').length > 20, 'README', 'README over 20 
 // Network checks, opt in
 if (flag('--audit') && files.includes('package.json')) {
   let j = {}; try { j = JSON.parse(sh('npm', ['audit', '--omit=dev', '--json'])); } catch {}
-  const v = j.metadata?.vulnerabilities || {};
-  add((v.critical || 0) > 0 ? 'FAIL' : (v.high || 0) > 0 ? 'WARN' : 'OK', 'Dependency audit', `critical ${v.critical || 0}, high ${v.high || 0}`, 'npm audit fix, or upgrade the package');
+  const v = j.metadata?.vulnerabilities;
+  if (!v) add('WARN', 'Dependency audit', 'audit did not run (no package-lock.json, npm missing, or no network)', 'run npm audit --omit=dev yourself, or use the repo\'s own package manager audit');
+  else add((v.critical || 0) > 0 ? 'FAIL' : (v.high || 0) > 0 ? 'WARN' : 'OK', 'Dependency audit', `critical ${v.critical || 0}, high ${v.high || 0}`, 'npm audit fix, or upgrade the package');
 }
 const domain = arg('--domain');
 if (domain) {

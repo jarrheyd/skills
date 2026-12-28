@@ -11,7 +11,7 @@
 #             (mask #000, scrim rgba, our spacing is not on a 4px scale). SLOPLINT_ALL=1 keeps them.
 drop=' (FAIL 20|FAIL 48|REFLEX 24b) '
 [ "${SLOPLINT_ALL:-0}" = 1 ] && drop=' FAIL 20 '
-raw=$(node "$(dirname "$0")/vendor/hallmark-sloplint.mjs" "$@" 2>&1)
+raw=$(node "$(dirname "$0")/vendor/hallmark-sloplint.mjs" "$@" 2>&1); rc=$?
 df=$(printf '%s\n' "$raw" | grep -E "$drop" | grep -c ' FAIL ')
 dr=$(printf '%s\n' "$raw" | grep -E "$drop" | grep -c ' REFLEX ')
 printf '%s\n' "$raw" | grep -Ev "$drop" | awk -v f="$df" -v r="$dr" '
@@ -21,4 +21,8 @@ printf '%s\n' "$raw" | grep -Ev "$drop" | awk -v f="$df" -v r="$dr" '
     if (match($0, /, [0-9]+ REFLEX/)) { nr = substr($0, RSTART + 2, RLENGTH - 9) - r
       sub(/, [0-9]+ REFLEX/, nr > 0 ? ", " nr " REFLEX" : "") } }
   { print }'
+# a crash, a bad path or a missing node passes through, so it never reads as a pass: the linter exits non-zero
+# with no FAIL line in its output
+[ "$rc" -gt 1 ] && exit "$rc"
+[ "$rc" -ne 0 ] && ! printf '%s\n' "$raw" | grep -q ' FAIL ' && ! printf '%s\n' "$raw" | grep -q '^sloplint: ' && exit "$rc"
 printf '%s\n' "$raw" | grep ' FAIL ' | grep -Eqv "$drop" && exit 1 || exit 0
