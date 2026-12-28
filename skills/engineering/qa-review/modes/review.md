@@ -12,6 +12,6 @@ Review or author a QA test script WITHOUT driving the app. Desk mode: no runner,
 ## Authoring a new script
 
 1. From the repo (preferred) or the user's feature description, map screens, actions, and branches.
-2. Write cases in the team's existing format when a sample script exists (match its columns); otherwise: `ID | Title | Preconditions | Steps | Expected result`, one behavior per case, happy paths first, then unhappy and edge per screen.
+2. Write cases in the team's existing format when a sample script exists (match its columns); otherwise: `ID | Title | Preconditions | Steps | Expected result`, one behavior per case, and per screen write the happy path before the unhappy and edge cases.
 3. Number IDs by area so crosscheck runs can address them stably.
 4. Offer the natural next step: convert the script's critical cases into committed flows (setup or crosscheck mode) so the script stops being paper.

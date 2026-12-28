@@ -54,6 +54,14 @@ Attach a PNG where a human would want to look. The attachment name becomes the c
 await testInfo.attach('01-ticket-list', { body: await page.screenshot(), contentType: 'image/png' });
 ```
 
+## Behind the screen, before and after, record once (11-15)
+
+From kem_glitch's verification reel (DfAIPrAtteM). His bar: the agent checks its own work by using the app, with hands (Playwright), eyes inside the page (console and network), a pixel diff, and a recorded path it can repeat.
+
+- Copy `scripts/playwright-watch.mjs` into the suite (`tests/support/`, so `@playwright/test` resolves from the repo) and import `test` from it instead of `@playwright/test`. Every test then fails on a console error, an uncaught page error or a request that returns 400+, and the report carries `behind-the-screen.txt`. Pass known noise with `test.use({ allowErrors: [/regex/] })`.
+- For a visual fix, `await expect(page).toHaveScreenshot('name.png', { maxDiffPixelRatio: 0.01 })`. Run once on main with `--update-snapshots` for the before, then on the branch: the diff image lands in `test-results/` and goes in the PR next to both shots. Dark mode gets its own shot (`colorScheme: 'dark'`), since that is where text vanishes.
+- For a path only a person knows, `npx playwright codegen <staging url>`: he or the dev clicks it once, the generated steps become the spec, and the agent runs that spec from then on.
+
 ## Running
 
 ```bash

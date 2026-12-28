@@ -42,6 +42,9 @@ The 2026 Economist study found the machine tell is what the writing skips. LLMs 
 ### Quote a Real Person
 Much of what makes AI prose feel airless is that it names no one. It never quotes a source, because it was not in the room. Human writing points at people: "Dana said the dev branch was outdated." "Kai wants the gold tint only when the app is talking to you." A named voice with an actual sentence is the hardest tell for a model to fake.
 
+### Tone Follows the Stakes
+Claude writes a fire and a status update in the same even voice (reel DaWHIQCPmLM, 11-16). People don't. When something broke, is late, or costs money, say it first and plainly ("prod is down", "this is bad, the client saw it"). Keep the calm, even register for things that are actually fine.
+
 ## Design That Feels Human
 
 ### Intentional Imperfection

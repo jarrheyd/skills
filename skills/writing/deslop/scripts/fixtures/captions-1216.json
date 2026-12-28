@@ -1,0 +1,77 @@
+{
+ "source": "screens deck, Vision OCR 12-19; held = his 12-16 flagged captions (flagged-why.jsonl)",
+ "pairs": [
+  {
+   "caption": "Log in with a text code or passkey",
+   "slide": 4,
+   "screen": "9:41\nacme\nWelcome Back\nMobile Number\n\u2192 +63 ~\n917 123 4567\nWe'll text you a code to sign in.\nUse Email Instead\nContinue\nSign In with a Passkey\nNew to Acme? Sign Up",
+   "held": true
+  },
+  {
+   "caption": "One range picked",
+   "slide": 7,
+   "screen": "9:41\nWhere are you in life?\nChoose your age range.\n18-24\nSo much still unfolding\n25-34\nFinding your way, making it yours\n35-44\nStories growing with you\n45-54\nMany chapters, more to explore\n55-64\nRich experiences, new possibilities\n65-74\nMuch lived, much still unfolding\n75+\nContinue\nSkip for Now",
+   "held": true
+  },
+  {
+   "caption": "Typing a language",
+   "slide": 9,
+   "screen": "9:41\n<\nSkip for Now\nWhat languages do you speak?\nAdd the languages or dialects you use, including any\nyou mix together.\nLanguage or Dialect\nEngl\nEnglish\nAddiEng|\"\nAdd Another Language\n\u2022 loften mix languages.\nThese choices help personalize your experience. They\nW\ne\n\u0423\nu\np\na\nS\nd\n\u2020\ng\nZ\nC\nn\nm\n123\nTEN",
+   "held": true
+  },
+  {
+   "caption": "More of Home",
+   "slide": 14,
+   "screen": "9:41\nCreate Your Own\nSpeak or write\nAsk Someone\nSend a question\nGet Inspired\nExplore questions\nCelebrate or Honor\nCreate a Page\nRecent Memories\nNothing Here Yet\nAdd a photo or video and share the story behind it.\nAdd a Story\nPending\nNothing Pending\nQuestions, invites and drafts waiting on you show up here.\nHome\nLibrary\nCircles\nProfile",
+   "held": true
+  },
+  {
+   "caption": "Who it is shared with",
+   "slide": 17,
+   "screen": "9:41\n<\nNew Story\n* Daily Spark\nWhat would an in a memorv hox of\nShare with\nQ Search people, Circles, and Pages\nPages\nAP\nApp's Page\nJust you\n+\nCreate a New Page\nComes back here with the new Page picked\nJust Me\nKeep this private. Only you can see it\nfor now.\n& Contacts\n& Share by link\nVisible to: Just you\nSave Privately",
+   "held": true
+  },
+  {
+   "caption": "Pick who to ask",
+   "slide": 19,
+   "screen": "9:41\n<\nAsk Someone\nF? Quick Check-In\nTell me about your day. I'd\nlove to hear your voice.\nWho would you like to ask?\nQ Search people\n\u2022 Choose Contacts\n& Invite Someone New\nC Edit",
+   "held": true
+  },
+  {
+   "caption": "Enter the code",
+   "slide": 5,
+   "screen": "9:41\nEnter the Code\nThe code was sent to +639175550160\nResend code in 47 seconds\nContinue\n1\n4\nGHI\n7\nPQRS\n2\nABC\n5\nJKL\n8\nTUV\n3\nDEF\n6\nMNO\n9\nWXYZ",
+   "held": false
+  },
+  {
+   "caption": "Who is part of your story",
+   "slide": 7,
+   "screen": "9:41\n<\nSkip for Now\nWho is part of your story?\nChoose all that apply.\nChildren\nGrandchildren\nPartner or spouse\nParents\nGrandparents\nSiblings\nCousins\nAunts or uncles\nNieces or nephews\nContinue",
+   "held": false
+  },
+  {
+   "caption": "Story saved",
+   "slide": 18,
+   "screen": "9:41\nStory saved.\nBack to Home\nInvite Someone to Share",
+   "held": false
+  },
+  {
+   "caption": "Circles",
+   "slide": 26,
+   "screen": "9:41\nacme\nCircles\nPages\n+ Create a Circle\n\u2022 Search Circles\n( AII)\n1 About Circles and Pages\nHome\nLibrary\nCircles\nProfile",
+   "held": false
+  },
+  {
+   "caption": "Help and FAQs",
+   "slide": 30,
+   "screen": "9:41\n<\nHelp & FAQs\nSearch a question or browse by topic.\nQ Search questions\nGetting Started\nWhat is Acme?\nHow does Acme protect my privacy?\nWhat can I do with Acme?\nHow do I create something in Acme?\nCan I organize first and add content later? v\nDo I have to speak, or can I write?\nWho can see what I share?\nIs Acme free?\nUnderstanding Acme\nWhat is a Memory?\nWhat is a Circle?\nWhat is a Circle Page?",
+   "held": false
+  },
+  {
+   "caption": "Account settings",
+   "slide": 29,
+   "screen": "9:41\n<\nAccount Settings\nSign-In Methods\nChoose how you sign in to Acme.\nNotifications\n>\n>\nOwnership Transfers\nAccept a Circle or Page someone handed\nto you.\nQuestion Preferences\nPersonalize your questions\nBlocked Members\nSee and unblock members you blocked.\nUnlock with Passcode\nAsks each time you open Acme, and\nafter 5 minutes away.\nDelete Account\n\u2022 Review what happens before deleting\nyour account.",
+   "held": false
+  }
+ ]
+}

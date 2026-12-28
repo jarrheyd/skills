@@ -32,6 +32,9 @@ PUSH = re.compile(
     r"|\bpython3?\s+[^\s;&|]*push[\w-]*\.py\b"
     r"|\bnode\s+[^\s;&|]*push[\w-]*\.m?js\b)"
 )
+# 11-12: a share (POST .../files/<id>/permissions) writes no copy, so there is nothing to deslop; the
+# a routine's group share to a team alias was blocked here
+NOCOPY = re.compile(r"googleapis\.com/drive/v[23]/files/[^\s'\"/]+/permissions[^\s'\"]*")
 HEREDOC = re.compile(r"(?:cat|tee)\s*>{1,2}\s*['\"]?([^\s'\"<]+\.(?:md|mdx|txt|html?))['\"]?\s*<<-?\s*['\"]?(\w+)['\"]?\n(.*?)\n\2\b", re.S)
 FRESH = 45 * 60
 CHECK = "python3 ~/.claude/skills/deslop/scripts/deslop_check.py"
@@ -118,11 +121,16 @@ def main():
             print("\nFix every line, then run it again.", file=sys.stderr)
             return 2
 
-    if PUSH.search(cmd):
+    scan = NOCOPY.sub("", cmd)
+    if PUSH.search(scan):
         import copy_slop_hook as H
         bad = []
         for t in payload_texts(cmd):
-            for ln, msg in H.run_send_checks(t, "prose"):
+            for ln, msg in H.run_send_checks(t, "doc"):
+                bad.append(f"{t[:60]!r}: {msg}")
+            # our working notes in a doc others read (his 11-27 note on the client guide)
+            from shape_tells import check_internal_notes
+            for ln, msg in check_internal_notes(t):
                 bad.append(f"{t[:60]!r}: {msg}")
         if bad:
             print(f"Document push BLOCKED: {len(bad)} slop hit(s) in the text this push writes:", file=sys.stderr)
@@ -137,7 +145,7 @@ def main():
                   "already in the file, so old slop gets fixed in the same push.", file=sys.stderr)
             return 2
 
-    if PUSH.search(cmd) and not recent_pass():
+    if PUSH.search(scan) and not recent_pass():
         print("Document push BLOCKED: no deslop pass in the last 45 minutes.\n"
               f"Run {CHECK} <the source .html/.md/.txt or the script that holds the copy> first,\n"
               "fix what it finds, then push. Decks, Docs and Drive files all go through deslop.", file=sys.stderr)

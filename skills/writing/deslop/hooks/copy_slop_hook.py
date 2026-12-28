@@ -19,6 +19,8 @@ try: __import__('sys').path.insert(0, __import__('os').path.expanduser('~/.claud
 except Exception: pass
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from shape_tells import check_shape_tells  # sentence-pair tells flagged 10-29
+from abstract_tells import check_abstract_tells  # abstract and clipped tells flagged 11-11
+from piece_tells import check_piece_tells  # tells only a piece others read counts: past-meeting lines (all installs), log-style dates (house)
 from house import HOUSE  # the author's own taste; off on a shared install
 # File patterns to check
 PROSE_EXTENSIONS = {".md", ".mdx", ".txt", ".html", ".htm"}
@@ -57,6 +59,11 @@ _extra_skips = os.environ.get("DESLOP_SKIP_PATHS", "")
 if _extra_skips:
     SKIP_PATTERNS.extend(s.strip() for s in _extra_skips.split(",") if s.strip())
 
+# Product names that contain a jargon word ("Acme Nexus"): set DESLOP_PRODUCT_PREFIXES to a comma-separated
+# list of the words before it, kept in your own settings so no client name ships here.
+_PRODUCT_PREFIXES = {w.strip().lower() for w in os.environ.get("DESLOP_PRODUCT_PREFIXES", "").split(",") if w.strip()}
+_PRODUCT_LOOKBEHIND = "".join(f"(?<!{re.escape(w.strip().lower())} )" for w in os.environ.get("DESLOP_PRODUCT_PREFIXES", "").split(",") if w.strip())
+
 # ============================================================
 # BANNED PHRASES (blocking — zero tolerance)
 # ============================================================
@@ -92,7 +99,7 @@ BANNED_PHRASES = [
     (r"(?i)\bnot\s+only\s+[^.!?\n]{1,60}?\bbut\s+also\b", "banned pattern: 'not only X but also Y' - an AI cadence; make the two points as two plain statements, or drop the frame"),
 
     # Aspirational fluff
-    (r"(?i)unlock\s+the\s+(?:power|potential)\s+of", "banned phrase: 'unlock the power/potential of' - say what it does"),
+    (r"(?i)unlock\s+the\s+(?:full\s+)?(?:power|potential)\s+of", "banned phrase: 'unlock the power/potential of' - say what it does"),
     (r"(?i)elevate\s+your\s+(?:workflow|experience|game|strategy)", "banned phrase: 'elevate your...' - be specific"),
     (r"(?i)revolutionize\s+the\s+way\s+you", "banned phrase: 'revolutionize the way you' - show, don't tell"),
     (r"(?i)seamlessly\s+integrat", "banned phrase: 'seamlessly integrate' - describe the integration"),
@@ -172,12 +179,29 @@ BANNED_PHRASES = [
     (r"(?i)\b(?:the\s+part|the\s+thing|what)\s+(?:nobody|no\s+one|no-one)\s+(?:talks?\s+about|will\s+(?:say|tell\s+you|admit)|says?|admits?|mentions?)\b", "fake secret: 'the part no one talks about' / 'no one will say out loud' - state the fact"),
     (r"(?i)\b(?:say|said|saying)\s+(?:this|it|that)?\s*out\s+loud\b", "fake secret: 'say it out loud' - drop the drumroll, say the thing"),
     (r"(?i)(?:^|[.!:]\s+)(?:and\s+)?honestly\?", "rhetorical drumroll: 'And honestly?' - cut it, write the sentence"),
+
+    # From the 11-15 reel round (jelitaayladiary DfuboRYEo_y, laurabelgray DfnlsJ6lK8L, okaashish DfpfiZeDyL8):
+    # their example lines that got past every check above
+    (r"(?i)(?:^|[.!:]\s+)(?:the\s+)?(?:biggest|hardest|weirdest|scariest|funniest|strangest|real|surprising)\s+(?:surprise|lesson|mistake|win|shift|change|part|thing)\?\s+\S",
+     "suspense-then-answer: 'The biggest surprise? ...' - drop the fake question, write the sentence"),
+    (r"^The\s+(?:\w+\s+){1,6}\w+\?\s+(?:They|It|That|This|You|We)\b",
+     "fake-out question: a statement dressed as a question ('The best stories in your emails? They're ...') - write the statement"),
+    (r"(?i)(?:^|[.!]\s+)(?:and\s+)?(?:that|this)\?\s+(?:that|this)(?:'s|\s+is)\b", "rhetorical drumroll: 'And that? That's ...' - cut the question, keep the sentence"),
+    (r"(?i)\band\s+somewhere\s+along\s+the\s+way\b", "storybook transition: 'and somewhere along the way' - say when it happened"),
+    (r"(?i)(?:^|[.!:]\s+)on\s+a\s+(?:mon|tues|wednes|thurs|fri|satur|sun)day\.\s*$", "try-hard punchline: 'On a Tuesday.' as its own sentence - cut it"),
+    (r"(?i)\blike\s+(?:it|they|she|he)\s+owed\s+(?:me|you|us|him|her|them)\s+money\b", "slick simile: 'like it owed me money' - say what happened"),
+    (r"(?i)\bshowed\s+up\s+like\s+an?\s+\w+\s+who\b", "slick simile: 'showed up like a houseguest who ...' - name the feeling plainly"),
+    (r"(?i)\bare\s+the\s+ones\s+that\s+set\s+(?:us|you|them)\s+free\b", "throw-pillow ending: 'the ones that set us free' - end on the last real point"),
+    (r"(?i)\bthanks\s+for\s+sharing\s+(?:this|that)\s+(?:powerful|important|great|beautiful|timely)\s+(?:reminder|post|insight|message)\b", "comment-section clone: 'thanks for sharing this powerful reminder' - say what you took from it"),
+    (r"(?i)\breally\s+is\s+(?:essential|everything|key|the\s+key)\b[^.?!]{0,60},\s+isn'?t\s+it\?", "comment-section clone: '... really is essential, isn't it?' - make the point or skip the comment"),
+    (r"(?i)\b(?:wasn'?t|isn'?t|is\s+not|was\s+not)\s+just\s+about\b[^.]{0,80}\b(?:it\s+(?:was|is)\s+also|but\s+also)\b", "not-just-X-but-also-Y: '... wasn't just about X, it was also about Y' - say the one thing that matters"),
+    (r"(?i)\bif\s+you\s+(?:want|'?d\s+like),?\s+i\s+can\s+(?:draft|write|make|create|turn|rework)\b[^.]{0,80}\b(?:version|post|draft)\b", "chatbot offer closer: 'if you want I can draft a more ... version' - leftover from the tool, cut it"),
     (r"(?i)(?:^|[.!]\s+)that'?s\s+(?:the\s+whole\s+(?:point|thing|game|trick)|the\s+point)\.\s*$", "mic-drop closer: 'That's the whole point.' - end on the last real point"),
     (r"(?i)\bthat'?s\s+it\.\s+that'?s\s+the\s+(?:post|tweet|thread|whole\s+thing)\b", "mic-drop closer: 'That's it. That's the post.' - end on the last real point"),
     (r"(?i)\b(?:the\s+secret\s+to|the\s+one\s+thing|the\s+real\s+reason)\b", "revelation hook: 'the secret to' / 'the one thing' / 'the real reason' - just say it"),
     (r"(?i)\bwhat\s+\w+(?:\s+\w+){0,3}\s+(?:actually|really)\s+(?:is|are|means?|does|do|looks?\s+like)\b",
      "big-reveal frame: 'what X actually is' - state what it is"),
-    (r"(?i)\b(?:changes?\s+everything|game[- ]chang|mind[- ]blowing|you\s+won'?t\s+believe|stop\s+scrolling|nobody\s+is\s+talking\s+about|this\s+is\s+huge|blew\s+my\s+mind)\b",
+    (r"(?i)\b(?:changes?\s+everything|game[- ]chang\w*|mind[- ]blowing|you\s+won'?t\s+believe|stop\s+scrolling|nobody\s+is\s+talking\s+about|this\s+is\s+huge|blew\s+my\s+mind)\b",
      "overhype: 'changes everything' / 'game-changer' / 'you won't believe' - the content should earn it; say the specific gain"),
     (r"(?i)\b(?:will|to|could|can)\s+revolutioni[sz]e\b|\brevolutioni[sz](?:es|ed|ing)\b", "overhype: 'will revolutionize' - say what actually changes"),
     (r"(?i)\b(?:fast|rapidly|ever|constantly)[- ]changing\s+(?:world|landscape|market|industry|environment|times)\b", "banned phrase: 'fast-changing world' - empty preamble"),
@@ -392,7 +416,9 @@ WEAK_PHRASES = [
     (r"(?i)\b(?:serves|stands)\s+as\b", "weak copula: 'serves/stands as' -- just say what it is ('is', 'runs', 'handles')"),
     (r"(?i)\bboasts\b", "puffery verb: 'boasts' -- use a plain verb ('has', 'includes')"),
     (r"(?i),\s+(?:highlighting|showcasing|underscoring|emphasizing|reflecting|ensuring|demonstrating)\s+", "empty -ing tail: ', highlighting/ensuring...' -- start a new sentence with the concrete point"),
-    (r"(?i)\b(?:substrate|nexus|paradigm|flywheel|north\s+star)\b", "abstract jargon-as-technical -- name the concrete thing instead"),
+    # A product whose real name holds one of these words (set DESLOP_PRODUCT_PREFIXES, e.g. "acme" for "Acme Nexus")
+    # is allowed; the real question: is "nexus" a filler noun or a product's name?
+    (r"(?i)\b(?:substrate|" + _PRODUCT_LOOKBEHIND + r"nexus|paradigm|flywheel|north\s+star)\b", "abstract jargon-as-technical -- name the concrete thing instead"),
     # --- Wikipedia signs-of-AI merge, 2026-08-27 ---
     (r"(?i)\bin\s+connection\s+with\b", "vague connection: 'in connection with' -- use a direct preposition (about, for, with)"),
     (r"(?i)\b(?:prioriti|emphasi|favou?r)\w*\s+[\w-]+\s+rather\s+than\s+[\w-]+", "negative parallelism: '...ing X rather than Y' -- state it plainly"),
@@ -549,6 +575,14 @@ BANNED_PHRASES += [
     (r"(?i)\bas you can see\b", "over-explaining: 'as you can see' -- cut it"),
     (r"(?i)\bnot (?:production|real|actual) (?:code|data)\b", "over-explaining: 'not production code' -- assumed, cut it"),
     (r"(?i)\b(?:keep in mind|it'?s worth noting|note) that\b", "over-explaining: 'keep in mind that' -- state the fact or cut it"),
+    # The verdict beat (11-26 slide 11: '"That holds" is such ai slop copy. Why cant our deslop catch that.').
+    # Real question: "does a short sentence only grade the one before it instead of saying a fact?"
+    # "the column that holds it" mid-sentence passes; only a sentence that is just <it/that/the X> holds/stands/checks out blocks.
+    (r"(?i)(?:^|[.!?:]\s+|[\"'\u201c\u2018>*(]\s*)(?:that|this|it|the\s+[\w'-]+(?:\s+[\w'-]+)?)\s+(?:still\s+)?(?:holds(?:\s+up)?|stands|checks\s+out)\s*[.!](?=\s|$|[\"'\u201d<*)])", "verdict beat: 'That holds.' / 'The date holds.' / 'It checks out.' -- say the fact it rests on, or cut it"),
+    # His 12-20 note on a client doc (To review): "it is so easy to see this is ai slop as soon as i opened the document
+    # and saw 'the short answer' i dont say that at all in my documents or anyone at all. People would just name it
+    # summary lol". Real question: does a line open on a 'short answer' label instead of the answer itself?
+    (r"(?i)^[\s>*_-]*(?:\*\*)?(?:here(?:'s|\s+is)\s+)?(?:the\s+)?(?:short\s+(?:answer|version)|quick\s+answer)\b(?:\*\*)?\s*(?:[:.\u2013]|\s-\s|$)", "label lead: 'The short answer' -- call it a summary, or just say the answer"),
 ]
 
 
@@ -565,7 +599,8 @@ BRITISH_SPELLINGS = [
     ("visualis", "visualiz"), ("personalis", "personaliz"), ("licence", "license"), ("maximis", "maximiz"), ("minimis", "minimiz"),
     ("emphasise", "emphasize"), ("authoris", "authoriz"), ("categoris", "categoriz"),
     ("characteris", "characteriz"), ("monetis", "monetiz"), ("judgement", "judgment"), ("defence", "defense"),
-    ("enquir", "inquir"), ("modelling", "modeling"), ("travelled", "traveled"), ("cancelled", "canceled"),
+    ("enquir", "inquir"), ("modelling", "modeling"), ("travelled", "traveled"),
+    # "cancelled" dropped 11-27: his "allow the cancelled", said three times; the client app copy spells it that way
 ]
 _BRIT_RE = re.compile(r"(?<![\w/.-])(" + "|".join(b for b, _ in BRITISH_SPELLINGS) + r")(?=[a-z]*\b)")
 # analys- also starts "analysis"/"analyst", which are American too
@@ -583,6 +618,10 @@ def check_british_spelling(content):
         for m in _BRIT_RE.finditer(line):
             word = re.match(r"[a-z]+", line[m.start():]).group(0)
             if _BRIT_OK.match(word) or "://" in line[max(0, m.start() - 60):m.start()]:
+                continue
+            # his 11-27 "allow the cancelled": exact product copy quoted inside double quotes
+            # (the app's push reads "Appointment Cancelled") stays as written
+            if line[:m.start()].count('"') % 2 == 1:
                 continue
             us = _BRIT_FIX[m.group(1)] + word[len(m.group(1)):]
             out.append((i, f"[BLOCK] British spelling '{word}': house spelling is American, use '{us}'"))
@@ -607,9 +646,32 @@ def check_banned_phrases(content):
     return violations
 
 
+def defined_terms(content):
+    """Flagged words the draft defines in plain words, so they are a coined term, not filler.
+    His rule 11-15: "coining terms can be better ... if we explain what we are coining".
+    Counts "I call that the meta harness", "we call it X", and "X means ..." / "X is what ..."."""
+    low = content.lower()
+    out = set()
+    for word in TIER1_WORDS + TIER2_WORDS:
+        w = re.escape(word)
+        if re.search(rf"\b(?:i|we|they|people)\s+call(?:ed)?\s+(?:that|this|it|them)?[^.\n]{{0,40}}\b{w}\b", low) or \
+           re.search(rf"\b{w}\b[^.\n]{{0,15}}\b(?:means|is what|is the name for)\b", low):
+            out.add(word)
+    return out
+
+
+def _count_word(words, word):
+    """Uses of a flagged word, leaving out a product name that holds it ("Acme Nexus" with DESLOP_PRODUCT_PREFIXES=acme)."""
+    strip = ".,;:!?\"'()"
+    return sum(1 for i, w in enumerate(words)
+               if w.strip(strip) == word and not (i and words[i - 1].strip(strip) in _PRODUCT_PREFIXES))
+
+
 def check_word_density(content):
-    """Check for AI-flagged words at excessive density. Returns list of warnings."""
+    """Check for AI-flagged words at excessive density. Returns list of warnings.
+    A word the draft defines (defined_terms) is a coined term and is not counted."""
     warnings = []
+    coined = defined_terms(content)
     words = content.lower().split()
     word_count = len(words)
 
@@ -620,13 +682,17 @@ def check_word_density(content):
 
     # Tier 1
     for word in TIER1_WORDS:
-        count = sum(1 for w in words if w.strip(".,;:!?\"'()") == word)
+        if word in coined:
+            continue
+        count = _count_word(words, word)
         if count > TIER1_THRESHOLD * blocks_of_500:
             warnings.append(f"[DENSITY] '{word}' appears {count}x in {word_count} words - strong AI signal (Tier 1)")
 
     # Tier 2
     for word in TIER2_WORDS:
-        count = sum(1 for w in words if w.strip(".,;:!?\"'()") == word)
+        if word in coined:
+            continue
+        count = _count_word(words, word)
         if count > TIER2_THRESHOLD * blocks_of_500:
             warnings.append(f"[DENSITY] '{word}' appears {count}x in {word_count} words - moderate AI signal (Tier 2)")
 
@@ -717,11 +783,17 @@ def check_bold_lead_paragraph(content):
         r"\*\*[^*\n]{2,70}\*\*\.\s+[A-Z0-9]",   # **Title**. Body
         r"<strong[^>]*>[^<]{2,70}\.</strong>\s+[A-Z0-9]",   # <strong>Title.</strong> Body
         r"<strong[^>]*>[^<]{2,70}</strong>\.\s+[A-Z0-9]",   # <strong>Title</strong>. Body
+        # <b> too: Google Doc pushes write <b>, and "<b>Who accepts the offers.</b> The one BnK person..."
+        # went out in the BnK marketplace doc 11-17 ("i never do 'bold phrase. supporting sentences'")
+        r"<b>[^<]{2,70}\.</b>\s+[A-Z0-9]",
+        r"<b>[^<]{2,70}</b>\.\s+[A-Z0-9]",
     ]
+    if HOUSE:  # bold-colon leads in HTML deliverables: his taste ("bold phrase - supporting", never "Title: body"), not a tell for everyone
+        patterns += [r"<(?:b|strong)[^>]*>[^<]{2,70}:</(?:b|strong)>\s+[A-Z0-9]", r"<(?:b|strong)[^>]*>[^<]{2,70}</(?:b|strong)>:\s+[A-Z0-9]"]
     for i, line in enumerate(content.split("\n"), 1):
         for pat in patterns:
             if re.search(pat, line):
-                violations.append((i, "[BLOCK] bold-lead paragraph ('**Title.** then body') - an AI tell; drop the bold pseudo-title, just write the sentence"))
+                violations.append((i, "[BLOCK] bold-lead paragraph ('**Title.** then body') - an AI tell; he writes 'bold phrase - supporting words' (a spaced hyphen), or drop the bold and just write the sentence"))
                 break
     return violations
 
@@ -921,6 +993,29 @@ def check_thought_leadership_shape(content):
     return violations
 
 
+# StoryScope (arXiv 2604.03136, reel DaWHIQCPmLM 11-16): AI writes every feeling as a body part.
+# Real question: "does this read like a person said what they felt?" This only sees the stock
+# phrases; the slop-detector judges paraphrased ones.
+_BODY = r"(?:throat|chest|stomach|gut|jaw|heart|breath|shoulders|fists?|pulse|spine)"
+_BODY_VERB = (r"(?:tighten(?:ed|s)?|clench(?:ed|es)?|drop(?:ped|s)?|sank|sinks?|knott?(?:ed|s)?|"
+              r"caught|catch(?:es)?|hitch(?:ed|es)?|pound(?:ed|ing|s)?|rac(?:ed|ing|es)|"
+              r"went cold|turned to ice|ran cold|stiffen(?:ed|s)?|fluttered|lurched|seized)")
+_BODY_FEELING = re.compile(
+    r"(?i)\b(?:my|his|her|their|your|our)\s+" + _BODY + r"\s+" + _BODY_VERB + r"\b"
+    r"|\b(?:a\s+)?(?:knot|pit|lump)\s+in\s+(?:my|his|her|their|your|the)\s+(?:stomach|throat|gut)\b"
+    r"|\bcold\s+(?:hands|sweat)\b|\bshiver\s+(?:ran|went)\s+down\b|\bheart\s+(?:sank|skipped)\b")
+
+
+def check_body_feelings(content):
+    """BLOCK: a feeling written as a stock body sensation ('my chest tightened')."""
+    out = []
+    for i, line in enumerate(content.split("\n"), 1):
+        m = _BODY_FEELING.search(line)
+        if m and not line.strip().startswith(("```", "|", "<!--")):
+            out.append((i, "[BLOCK] feeling as a body part ('" + m.group(0) + "') - say the feeling plainly ('i was nervous') or what you did about it"))
+    return out
+
+
 def check_structural_tics(content):
     """BLOCK: rhythm-level tells that need more than a phrase match."""
     violations = []
@@ -1076,6 +1171,124 @@ def check_interface_narration(content):
     return violations
 
 
+# BLOCKING: source lines and sweep headlines in shown copy (added 2026-11-25). His words: "saying
+# sources like 'From the Product Tracker, Delivery Timeline, last saved Nov 24, 5:41pm by
+# Jane Doe...' is verryyyy AI tell... no need to mention sources AT ALL. But even copies
+# mention 'Every Acme release, across all pods' like that is such AI tell."
+# Real question: "would a person who built this page tell the viewer where the data came from,
+# or sum the page up as everything-in-one-place?" Neither is ever needed on a screen.
+SOURCE_ATTRIBUTION = [
+    (r"(?i)\bfrom\s+the\s+[^.,<>\n]{2,60},\s*(?:[^.,<>\n]{0,60},\s*)?(?:last\s+)?(?:saved|updated|edited|pulled|exported|synced|modified)\b",
+     "source line: 'From the <X>, last saved ...' - delete it; the viewer does not need the source"),
+    (r"\b[Ll]ast\s+(?:saved|edited|modified|updated)\b[^<>\n]{0,40}?\bby\s+[A-Z][a-z]",
+     "source line: 'last saved <date> by <name>' - delete it"),
+    (r"(?i)\bbased\s+on\s+(?:data|numbers|figures)\s+from\b",
+     "source line: 'based on data from ...' - delete it"),
+    (r"(?i)\bas\s+of\s+[^.<>\n]{1,40}?,?\s+(?:pulled|taken|sourced|exported|synced)\s+from\b",
+     "source line: 'as of <date>, pulled from ...' - delete it"),
+    (r"(?i)\b(?:pulled|sourced|exported|synced|taken)\s+(?:straight\s+|directly\s+)?from\s+(?:the\s+|our\s+|your\s+)?(?:[\w'-]+\s+){0,4}?(?:sheet|tracker|spreadsheet|motherboard|workbook|database|airtable|notion|jira|board|timeline)\b",
+     "source line: 'pulled from the <sheet>' - delete it"),
+    (r"(?i)\baccording\s+to\s+(?:the|our|your)\s+(?:[\w'-]+\s+){0,4}?(?:sheet|tracker|spreadsheet|motherboard|workbook|database|board|timeline|dashboard|report|log|records?|data)\b",
+     "source line: 'according to the <tracker>' - delete it"),
+]
+
+# A bare label is UI-only: markdown notes, specs and runsheets cite sources on purpose, so in
+# .md/.txt only the phrase shapes above block.
+SOURCE_LABELS = [
+    (r"(?m)(?:^|[>*_(\[|]|[\"'`])\s*(?:[Dd]ata\s+)?Sources?\s*:\s*\S",
+     "source line: a visible 'Source:' label - delete it; sourcing lives in SOURCES.md, not on the page (an image license credit goes as 'Photo: <name>, <license>')"),
+    (r"(?m)(?:^|[>*_(\[|.:]|[\"'`])\s*Data\s+(?:(?:is|comes|was)\s+)?(?:(?:pulled|taken|sourced|exported|drawn)\s+)?from\b",
+     "source line: 'Data from ...' - delete it"),
+]
+
+TOTALIZING_SWEEP = [
+    (r"(?i)\bevery\s+(?:[\w'-]+\s+){0,3}?[\w'-]+,?\s+across\s+(?:all|every)\s+[\w'-]+",
+     "sweep headline: 'Every <X>, across all <Y>' - name what is actually on the page"),
+    (r"(?i)\ball\s+(?:of\s+)?(?:your|the|our)\s+(?:[\w'-]+\s+){0,3}?[\w'-]+,?\s+in\s+one\s+(?:place|view|spot|screen|dashboard|app|hub|feed)\b",
+     "sweep headline: 'All your <X> in one place' - name what is actually on the page"),
+    # OS opt 11-27: reel scorecard d1 caught "Everything BnK would budget, in one place." slipping past.
+    (r"(?i)\beverything\s+(?:[\w'-]+\s+){0,5}?[\w'-]+,?\s+in\s+one\s+(?:place|view|spot|screen|dashboard|app|hub|feed)\b",
+     "sweep headline: 'Everything <X>, in one place' - name what is actually on the page"),
+    (r"(?i)\beverything\s+(?:you|your\s+[\w'-]+)\s+needs?\b",
+     "sweep headline: 'Everything you need ...' - name the one thing it does"),
+    (r"(?i)\ball\s+in\s+one\s+(?:place|view|spot|screen|dashboard|app|feed)\b",
+     "sweep headline: '<X>, all in one view' - cut the tag"),
+    (r"(?i),\s*in\s+one\s+(?:place|view|spot|screen)\s*[.!]?\s*(?:$|[<\"'`])",
+     "sweep headline: '<X>, in one view' - cut the tag"),
+]
+
+# Files whose job is sourcing (and notes, logs, agent instructions) keep their source lines.
+SHOWN_COPY_SKIP_NAME = re.compile(
+    r"(?i)^(?:sources?\.md|research-.*\.md|now\.md|status\.md|backlog-log\.md|readme(?:\..*)?|"
+    r"claude\.md|skill\.md|agents\.md|commit_editmsg|.*\.jsonl)$")
+SHOWN_COPY_SKIP_PATH = re.compile(
+    r"(?:/_meta/|/_prep/|/_usage/|/memory/|/rule-notes/|/(?:research|references|agents|examples|experiments|findings|schema)/)")
+UI_COPY_EXTENSIONS = {".html", ".htm", ".tsx", ".jsx", ".vue", ".svelte"}
+EMITS_HTML = re.compile(r"(?i)<(?:html|body|main|section|div|p|h[1-6]|span|li|td|article|header|footer)\b")
+_PY_DOCSTRING = re.compile(r'(?m)^[ \t]*[rRuUbB]*("""|\'\'\')[\s\S]*?\1')
+_PY_COMMENT = re.compile(r"(?m)(?:^[ \t]*#.*$|[ \t]+#\s.*$)")
+
+
+# A heading made of two fragments joined by a comma ("Go-lives, November to March", "Your data, your way")
+# reads as a template headline, not something a person would title a page. His 11-25 call after two misses.
+HEADING_TEXT = re.compile(r"<(h[1-3]|title)\b[^>]*>(.*?)</\1>|^#{1,3} +(.+)$", re.I | re.S | re.M)
+COMMA_HEADING_MSG = ("Comma-pair headline: '{h}' is two fragments joined by a comma, a template headline. "
+                     "Name the thing plainly (e.g. 'Acme roadmap'); dates or counts go in the content. "
+                     "A real place or name pair: add `comma-heading-ok: <why>` on the line.")
+
+
+def check_comma_headings(text):
+    lines = text.split("\n")
+    out = []
+    for m in HEADING_TEXT.finditer(text):
+        raw = m.group(2) if m.group(2) is not None else m.group(3)
+        h = re.sub(r"<[^>]+>|\{[^}]*\}", "", raw or "").strip()
+        h = re.sub(r"\s*\|.*$", "", h)  # "Page | Site" titles: judge the page part
+        line_no = text.count("\n", 0, m.start()) + 1
+        if "comma-heading-ok" in lines[line_no - 1] or h.count(",") != 1 or re.search(r"[.!?:;]", h):
+            continue
+        left, right = (x.strip() for x in h.split(","))
+        if 1 <= len(left.split()) <= 6 and 2 <= len(right.split()) <= 6:
+            out.append((line_no, "[BLOCK] " + COMMA_HEADING_MSG.format(h=h)))
+    return out
+
+
+def check_shown_copy(content, file_path):
+    """BLOCK: source attribution and totalizing sweep headlines in copy a viewer sees.
+    Reads raw source minus comments and docstrings, so HTML a script emits is covered."""
+    if not file_path or DEMO_SKIP_PATH.search(file_path) or SHOWN_COPY_SKIP_PATH.search(file_path):
+        return []
+    if SHOWN_COPY_SKIP_NAME.match(os.path.basename(file_path)):
+        return []
+    ext = os.path.splitext(file_path)[1].lower()
+    ui = ext in UI_COPY_EXTENSIONS
+    if is_prose_file(file_path):
+        text = html.unescape(content) if ext in {".html", ".htm"} else content
+    elif is_source_file(file_path):
+        if ext in C_LIKE:
+            text = _strip_c_comments(content)
+        elif ext == ".py":
+            text = _PY_COMMENT.sub("", _PY_DOCSTRING.sub(lambda m: "\n" * m.group(0).count("\n"), content))
+        else:
+            text = content
+        # A script or CLI is shown copy only when it emits a page; a terminal print is not.
+        if not ui:
+            if not EMITS_HTML.search(text):
+                return []
+            ui = True
+    else:
+        return []
+    patterns = SOURCE_ATTRIBUTION + (SOURCE_LABELS if ui else []) + TOTALIZING_SWEEP
+    violations = []
+    for i, line in enumerate(text.split("\n"), 1):
+        for pattern, msg in patterns:
+            if re.search(pattern, line):
+                violations.append((i, f"[BLOCK] {msg}"))
+                break
+    violations += check_comma_headings(text) if ui else []
+    return violations
+
+
 def _content_words(text):
     """Lowercased meaningful tokens: drops stopwords, punctuation, and short words.
 
@@ -1208,6 +1421,32 @@ def _short_tool_name(tool_name):
 
 
 BROWSER_NAME_HINTS = ("chrome", "browser", "playwright")
+# Living docs and Drive docs (11-13: Claude Docs batch/update/create passed every hook, so docs
+# he opened were full of tells). Their copy sits in markdown/text strings nested anywhere.
+DOC_NAME_HINTS = ("claude_docs", "google_drive", "gdrive", "google_docs", "google_slides")
+DOC_TEXT_KEYS = ("markdown", "text", "content", "body", "title", "name", "intent")
+DOC_TAG = re.compile(r"<\?claude[^>]*\?>")
+
+
+def doc_text(tool_input, skip=()):
+    """Every human-readable string in a doc write payload, block tags stripped. skip: keys left out."""
+    out = []
+
+    def walk(node, key=None):
+        if isinstance(node, str):
+            if (key in DOC_TEXT_KEYS or key is None) and key not in skip:
+                t = DOC_TAG.sub("", node).strip()
+                if len(t.split()) >= 3:
+                    out.append(t)
+        elif isinstance(node, dict):
+            for k, v in node.items():
+                walk(v, k)
+        elif isinstance(node, list):
+            for v in node:
+                walk(v, key)
+
+    walk(tool_input.get("payload") if isinstance(tool_input.get("payload"), str) else tool_input, None if isinstance(tool_input.get("payload"), str) else "_root")
+    return "\n\n".join(out)
 TYPED_MIN_WORDS = 8  # shorter than this is a search term, a label or a form value
 
 
@@ -1235,7 +1474,7 @@ def typed_text(tool_input):
 
 
 def classify_send(tool_name, tool_input):
-    """Return 'chat', 'prose', or None for a send/draft/comment tool."""
+    """Return 'chat', 'prose', 'doc', 'typed', or None for a send/draft/comment tool."""
     if not tool_name.startswith("mcp__"):
         return None
     name = tool_name.lower()
@@ -1245,6 +1484,11 @@ def classify_send(tool_name, tool_input):
     # passes a file write or a send tool, so slide copy reached him unchecked.
     if any(h in name for h in BROWSER_NAME_HINTS):
         return "typed" if typed_text(tool_input) else None
+
+    if any(h in name for h in DOC_NAME_HINTS):
+        if any(v in short for v in ("batch", "create", "update", "insert", "write", "append", "replace")):
+            return "doc"
+        return None
 
     # Chat apps first: match the server segment, since send_message is shared with email.
     if any(h in name for h in CHAT_NAME_HINTS):
@@ -1318,19 +1562,43 @@ def check_hard_ban(body):
         return out
     low = body.lower()
     for w in SEND_HARD_BAN:
-        if re.search(r"(?<![\w-])" + re.escape(w) + r"(?![\w-])", low):
+        rx = r"(?<![\w-])" + re.escape(w) + r"(?![\w-])"
+        if w == "detailed":
+            # 12-12: a sent email said "made the content more detailed".
+            # Real question: is "detailed" padding a noun ("a detailed plan"), or saying how a thing changed?
+            # The comparative after more/less is the second, so it passes.
+            if any(not re.search(r"\b(more|less)\s+$", low[:m.start()])
+                   for m in re.finditer(rx, low)):
+                out.append((0, f"[BLOCK] banned word: '{w}' - write the plain noun instead"))
+            continue
+        if re.search(rx, low):
             out.append((0, f"[BLOCK] banned word: '{w}' - write the plain noun instead"))
     return out
 
 
+def check_sweep_lines(body):
+    # OS opt 11-27: TOTALIZING_SWEEP ran on shown copy only, so "Everything BnK would budget, in one place."
+    # passed in prose (reel scorecard d1). Real question: does the line name what is there, or sweep over it?
+    out = []
+    for i, line in enumerate(body.splitlines(), 1):
+        for rx, msg in TOTALIZING_SWEEP:
+            if re.search(rx, line):
+                out.append((i, f"[BLOCK] {msg}"))
+                break
+    return out
+
+
 def run_send_checks(body, mode):
-    """mode 'chat' or 'typed' -> tells only; 'prose' -> full set. Returns list of (line, msg)."""
+    """mode 'chat' or 'typed' -> tells only; 'prose' -> full set; 'doc' -> full set plus piece_tells. Returns list of (line, msg)."""
     emdash = []
     if EM_DASH in body:
         emdash = [(0, f"[BLOCK] em dash present ({body.count(EM_DASH)}x) - banned outright; use a hyphen, comma, or period")]
+    if mode == "doc":
+        # a doc, deck or sheet other people read: the full prose set plus the tells that only count there (piece_tells.py)
+        return run_send_checks(body, "prose") + check_piece_tells(body)
     if mode in ("chat", "typed"):
         return (check_hard_ban(body) + check_banned_phrases(body) + check_curly_quotes(body)
-                + check_middot_separator(body) + check_british_spelling(body) + check_shape_tells(body) + emdash)
+                + check_middot_separator(body) + check_british_spelling(body) + check_shape_tells(body) + check_abstract_tells(body) + emdash)
     blocks = (check_hard_ban(body) + check_banned_phrases(body) + check_curly_quotes(body)
               + check_british_spelling(body) + check_title_case_headings(body) + check_bold_overuse(body)
               + check_bold_lead_paragraph(body) + check_middot_separator(body)
@@ -1338,7 +1606,7 @@ def run_send_checks(body, mode):
               + check_structural_tics(body) + check_emoji_bullets(body)
               + check_uniform_sentences(body) + check_label_every_block(body)
               + check_stacked_short_sentences(body) + check_landing_closer(body)
-              + check_weak_phrases(body) + check_shape_tells(body) + emdash)
+              + check_weak_phrases(body) + check_shape_tells(body) + check_abstract_tells(body) + check_sweep_lines(body) + emdash)
     blocks += [(0, w) for w in check_word_density(body)]
     blocks += [(w[0], w[1]) if isinstance(w, tuple) else (0, w) for w in check_filler_transitions(body)]
     return blocks
@@ -1362,10 +1630,15 @@ def main():
     send_mode = classify_send(tool_name, tool_input)
     if send_mode:
         body = (typed_text(tool_input) if send_mode == "typed"
+                else doc_text(tool_input) if send_mode == "doc"
                 else extract_send_body(tool_input, include_subject=(send_mode == "prose")))
         if not body.strip():
             sys.exit(0)
-        blocks = run_send_checks(body, send_mode)
+        if send_mode == "doc":
+            # the piece tells read only what the doc's readers see, not the call's intent (a note to the tool)
+            blocks = run_send_checks(body, "prose") + check_piece_tells(doc_text(tool_input, skip=("intent",)))
+        else:
+            blocks = run_send_checks(body, send_mode)
         if blocks:
             label = _short_tool_name(tool_name)
             parts = [f"AI Slop BLOCKED: {len(blocks)} pattern(s) in {label} ({send_mode} send):\n"]
@@ -1391,7 +1664,7 @@ def main():
 
     # For source files, only check string literals. Interface narration is the exception:
     # in JSX and templates the visible text sits outside quotes, so it reads the raw source.
-    narration = check_demo_reassurance(content, file_path)
+    narration = check_demo_reassurance(content, file_path) + check_shown_copy(content, file_path)
     if is_source_file(file_path):
         raw = _strip_c_comments(content) if os.path.splitext(file_path)[1].lower() in C_LIKE else content
         narration += check_interface_narration(raw)
@@ -1422,7 +1695,8 @@ def main():
     tics = (check_structural_tics(content) + check_emoji_bullets(content)
             + check_uniform_sentences(content) + check_label_every_block(content)
             + check_stacked_short_sentences(content) + check_landing_closer(content)
-            + check_thought_leadership_shape(content) + check_shape_tells(content))
+            + check_thought_leadership_shape(content) + check_shape_tells(content) + check_abstract_tells(content)
+            + check_body_feelings(content))
     # Everything blocks; there is no warn tier. Density, filler transitions, weak copulas,
     # -ing tails, wordy phrases and false ranges all block. Em dashes block on any occurrence.
     # Paragraph-length uniformity is deliberately not checked: it false-positives on every

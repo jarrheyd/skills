@@ -61,6 +61,8 @@ AI tools default to Inter, Roboto, Arial, or system-ui. These are the typographi
 - **Detection**: Using these fonts without brand justification
 - **The test**: "Did we CHOOSE this font, or did we just not change it?"
 - **Fix**: Choose a typeface that reflects the brand. Distinctive serif for editorial. Monospace for technical. Bold geometric for playful. The font IS the personality.
+- **Also AI picks (hook blocks, 11-15, a reel teardown):** Bricolage Grotesque, Instrument Sans, Space Mono. JetBrains Mono is on the list too, but a brand guide uses it, so it passes; outside that brand, pick a different mono.
+- **Where to look instead, by feel:** Swiss: ABC Diatype, TWK Lausanne, Switzer, Saans. Friendly: PP Mori, Aeonik, Degular, GT Walsheim. Some personality: Apfel Grotezk, ABC Favorit, Familjen Grotesk, ABC Monument Grotesk. Technical: ABC Diatype Mono, Söhne Mono, Commit Mono, Departure Mono. Free ones on the list: Switzer, Familjen Grotesk, IBM Plex Mono, Commit Mono, Departure Mono; the rest need a license.
 
 ### 9. Uniform Border Radius
 16px (rounded-2xl) on everything. Cards, buttons, inputs, modals, badges — all the same radius. AI applies one radius value globally because it's safe.
@@ -137,6 +139,7 @@ Regex-caught by `hooks/design_slop_hook.py` are marked (hook); the rest need a r
 - Terminal-window mockup as a hero prop (hook, best-effort).
 - Fake testimonials; no real product demos or screenshots (judgment).
 - Stock team photos and fake product shots (a generic dashboard on a laptop) in place of real people and real screens (judgment).
+- The generic centered hero: one centered headline, a one-line subhead, two buttons side by side, a glow or gradient behind it, and nothing from the product on screen (judgment; okaashish DfpfiZeDyL8, 11-15). Fix: lead with the product itself, a real screen, number or photo, and set the type on a grid.
 - Footer and nav links that go nowhere (`href="#"`, "About" with no page behind it) (judgment).
 - Missing TOS / privacy policy / skeleton loaders on a "real" product (judgment - real products have these).
 
@@ -218,6 +221,18 @@ From Charles Liu's reel "20 Ways to Unslop AI Designs" (instagram.com/reel/DfcnA
 19. Add loading states: a skeleton in the shape of the real content, never a blank area or a lone spinner (Missing States).
 20. Animate useful feedback: the press, the add, the save. Motion confirms an action and never decorates (see the review-animations skill).
 
+## Ten small tips (2026-11-16)
+
+From reel instagram.com/reel/DfxOhZmyLXz. Four were already rules: nested radius (Unslop 14), one icon stroke (Unslop 12), blur on a swap (emil-design-eng, "Use blur to mask imperfect transitions"), and dark mode depth (impeccable colorize). New:
+
+1. Borders as alpha, not solid hex, so they sit on any background: `border: 1px solid rgb(0 0 0 / .12)`. Keep alpha at .1 or above; the hook blocks .08 and below as the invisible AI outline.
+2. Pick and step colors in OKLCH, not HSL. Equal lightness numbers look equally bright in OKLCH. In HSL, yellow at 50% looks far brighter than blue at 50%.
+3. A gradient that goes grey in the middle: interpolate in OKLCH, `linear-gradient(in oklch, #f05, #0af)`.
+4. Match the icon stroke to the text weight beside it: about 1.5 px next to regular text, 2 px next to semibold.
+5. Fade a scrolling row out at its edges with a mask instead of cutting it off: `mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 32px), transparent)`.
+6. Full-height on phones: `100dvh`, not `100vh` (hook).
+7. A product shot on a white background over a tinted surface: `mix-blend-mode: multiply` drops the white box. Only on light surfaces; on dark it turns the photo muddy.
+
 ## 30 signs a site was vibecoded (2026-11-08)
 
 From Niki Aroca's reel "30 reasons your site looks vibecoded" (instagram.com/reel/DfX3LIIIvub). "Hook" means the write hook blocks it. "Check" means a reviewer looks for it, because a script cannot see it in one file.
@@ -257,3 +272,36 @@ Trust:
 28. Placeholder business info: lorem ipsum, 555 numbers, example.com, Acme, John Doe (hook).
 29. No privacy policy. Check on any site that collects data.
 30. No terms and conditions. Check on any site that sells or signs people up.
+
+## Hallmark floor (2026-11-11)
+
+From Nutlope/hallmark (reel De2C0LADUkG, a top-10 design skills list). Run `sh ~/.claude/skills/deslop/scripts/sloplint.sh <page.html> --scope page` on any page before it ships; fix every FAIL, and fix or say why for every REFLEX. Checks, not hook blocks: a scan of 74,601 files in ~/Documents/code found `transition: all` in 898 and tracked caps in 793, mostly library code we do not own, so a write block would stop ordinary edits.
+
+The wrapper drops two gates by default (11-11 head-to-head on three of our pages): FAIL 48, a color literal outside tokens, and REFLEX 24b, spacing off a 4px scale. They made 43 of 66 FAILs and 80 of 87 REFLEXes with no real defect among them. `SLOPLINT_ALL=1` brings them back. Rule 1 below still holds for brand tokens; the gate just could not tell a mask `#000` or a photo scrim from a stray brand color. What it did catch that the hook cannot: content hidden at opacity 0 until a script runs, heroes sized in `vh`, disabled states shown by opacity alone, and mono labels.
+
+1. Every color and font goes through a token at `:root`. No literal hex past the token block.
+2. Never `transition: all`. Never animate width, height, top, or left: use transform and opacity.
+3. `overflow-x: clip` on html and body, never `hidden`, never `100vw` widths.
+4. Image grid tracks use `minmax(0, 1fr)`; big heads carry `overflow-wrap: break-word; min-width: 0`.
+5. Every interactive element has `:focus-visible` and a pressed (`:active`) state.
+6. Labels, captions, table heads, tags, and nav links are the body face a step smaller, sentence case, no tracked capitals.
+7. No meta strings joined by middle dots, no arrows glued to link text.
+8. The hero's headline, one sentence, and main action fit at 1280 x 800 without scrolling.
+9. About 80 words on any one screen.
+10. Heading levels step one at a time; size a head with CSS, never with its level.
+11. Every page has a meta description.
+
+Proof run 11-11: the Agos releases page (`page/agos-releases.html`, built by `_meta/crews/keeper/agos-1528e8b9/status.mjs`) went from 9 FAIL, 1 REFLEX, 3 WARN to 0.
+
+## Backgrounds with material (2026-11-11)
+
+From Charles Liu's reel "22 Backgrounds to Make Designs Less Flat" (instagram.com/reel/DffEWqKhKWo). A flat background is fine when the content does the work (pattern 11). When a surface feels empty, give it a material instead of a gradient blob.
+
+Fits our rules, built in code or from a real photo: felt, paper, and speckled graphite textures; grain on a gradient; halftone; dithered images; stippled gradients; contour lines; blueprint grids; pixel mosaics; ASCII art; fluted glass and lens distortion as a CSS or shader effect over a real photo; water ripples and thermal gradients as shaders; real cloud sky, grass, landscape, and blurred photos; public-domain paintings with the source named.
+
+Clashes with our rules:
+- Iridescent shapes: the holographic "thin film" render is an AI default. The hook blocks a gradient with magenta and cyan stops, in CSS or as Tailwind `from-fuchsia`/`from-pink` with `to-cyan`/`to-sky` (0 hits in 74,661 of our files, 11-11; recheck 0 in 51,570 with dist and worktrees skipped).
+- Square dot grids: decoration with no information (Less is more). Use one only when it carries data or a real grid.
+- Any of these as an AI-generated image. Draw it in code or use a real photo (his rule 11-02).
+
+Grain overlays are on purpose in some of our own brand sites (347 files use an SVG noise filter), so grain is never a tell on its own.

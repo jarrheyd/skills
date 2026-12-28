@@ -510,6 +510,13 @@ Found when an essay and LinkedIn drafts passed every check above and still read 
 - Corrective framing (new mid-2026). "rather than", "does not establish", "should not be confused with". Wikipedia notes these were near unheard-of before July 2026. Fine once; a tell when it sets up the thesis.
 - No lived detail. Since 2026-07-27 LinkedIn's slop classifier pushes down posts with no concrete detail or lived experience, and posts with concrete detail gained about 21% reach (magicpost.in). Lived detail means a place, a time of day, who was there, what he actually typed, what he got wrong.
 
+## Story tells (2026-11-16, reel DaWHIQCPmLM, StoryScope arXiv 2604.03136)
+The study behind deslop part 2 (e3, e4). Three tells it measured on AI stories, and the one that is ours because we run on Claude.
+- Feeling as a body part. "My chest tightened", "a knot in my stomach", "her heart sank". Humans say they were sad and move on. (hook: block, `check_body_feelings`)
+- Moral spelled out. The model states what the story meant 77% of the time, humans 52%. Same family as forced parable and the "So ..." paragraph. Fix: end on the last thing that happened. (judgment)
+- Everything resolves. 79% of AI stories have no subplot. See "Everything resolved" above. (judgment)
+- Claude's flat tension. Claude tells a fire and the weather in the same calm voice, and the stakes never climb. In our drafts it shows up as a problem, a delay and a win all written in one level tone. Fix: let the bad part sound bad ("this broke twice and i was annoyed"), and put the worst moment where it happened, not smoothed into a summary. (judgment, slop-detector)
+
 ## Red-flag phrases (2026-11-08, carousel DfQcCnSj3ns)
 Source: the "Phrases & words that are my AI RED FLAGS" carousel. Already caught before this pass: "Here's what most people miss", "No X. No Y. Just Z.", "The best part?", "The truth?", stacked one-word fragments, "Read that again."
 
@@ -521,3 +528,41 @@ Added to the hook:
 - Figurative words only: "quietly" plus a big verb (reshaped, shipped, took over), "unlock" plus an abstract noun (value, growth), "is carrying the whole X", "didn't land" about a reaction, "small X pile up".
 
 Literal uses pass: "if the APIs land dec 7", "the PR didn't land until Friday", "tickets pile up when a teammate is out", "its not on staging yet, its on dev".
+
+
+## Reel round 11-15 (jelitaayladiary, laurabelgray, okaashish)
+
+Three posts listing AI writing tells, 40 example lines in all. Before this round the hook caught 22 of them; 12 patterns added on 11-15 bring it to 34. Media and verbatim slides: `media/d1-*`, `d6-*`, `d7-*`.
+
+Now enforced: the "biggest surprise?" setup, the fake-out question ("The best stories in your emails? They're ..."), "And that? That's ...", "and somewhere along the way", "On a Tuesday." as a punchline, the owed-me-money and houseguest similes, "the ones that set us free", comment-section clones ("thanks for sharing this powerful reminder", "... really is essential, isn't it?"), "wasn't just about X, it was also about Y", and the chatbot offer closer ("if you want I can draft a more ... version").
+
+Left to review, never a hook: single words ("gentle", "shift", "deeply", "honestly" without the question mark), a plain list of three, and stacked one-line paragraphs (broetry, see `social-slop-patterns.md`). Laura Belgray's own caveat holds: none is a tell alone; the pile-up is. They false-fire on real writing as hooks.
+
+## Shown-copy sourcing and sweep headlines (2026-11-25)
+His words on an Acme release page: "saying sources like 'From the Product Tracker, Delivery Timeline, last saved Nov 24, 5:41pm by Jane Doe. Dates are business go-live dates. The last deploy before the holiday freeze is Dec 11.' is verryyyy AI tell... no need to mention sources AT ALL. But even copies mention 'Every Acme release, across all pods' like that is such AI tell."
+
+Enforced by the hook (`check_shown_copy` in copy_slop_hook.py):
+- Source attribution. A line telling the viewer where the data came from or when it was saved: "From the <X>, last saved <date> by <name>", "last updated Nov 24 by Ysobella", "as of Nov 24, pulled from the tracker", "pulled from the Motherboard sheet", "according to the delivery tracker", "based on data from ...". On HTML, JSX/TSX, Vue, Svelte, and scripts that emit HTML, a bare "Source:" / "Data source:" / "Data from" label blocks too. Fix: delete the line. The page shows the data; the source lives in SOURCES.md or the vault note.
+- Totalizing sweep headlines. "Every Acme release, across all pods", "All your releases in one place", "Everything you need to ship", "Releases, all in one view", "<X>, in one view". Fix: name what is actually on the page ("Acme releases").
+
+Where it does not run: code comments and Python docstrings, tests, README, CLAUDE.md, SKILL.md, AGENTS.md, commit messages, *.jsonl, and notes whose job is sourcing (SOURCES.md, research-*.md, now.md, status.md, backlog-log.md, anything under _meta/, _prep/, _usage/, memory/, rule-notes/, research/, references/, agents/, examples/, experiments/, findings/, schema/). In other markdown only the phrase shapes block, since runsheets and specs carry a "Sources:" line on purpose. A CLI print of "Source:" is terminal output and passes. An image license credit that must stay goes as "Photo: <name>, <license>", which passes.
+
+## Comma-pair headlines (2026-11-25)
+His words: "'Go-lives, November to March' is still sloppy tho? why cant deslop catch '[phrase], [phrase]'".
+- Blocks an h1-h3 or title in shown copy made of two short fragments joined by one comma: "Go-lives, November to March", "Your data, your way".
+- Fix: name the thing plainly ("Acme roadmap"); dates and counts belong in the content.
+- Passes: a one-word second part ("Cebu, Philippines"), sentences with end punctuation, or a line marked `comma-heading-ok: <why>`.
+- Hook: copy_slop_hook.check_comma_headings, called from check_shown_copy; tests in test_shown_copy.py.
+
+## Short-answer labels and log-style dates (2026-12-25)
+His words, 12-20 on a client doc: "it is so easy to see this is ai slop as soon as i opened the document and saw 'the short answer' i dont say that at all". 12-24 on a deck: "Mm-dd ... one of the quick things on the first few slides i can catch as ai tell".
+- Blocks a "The short answer", "Short version" or "Here's the short answer" label at the start of a line that ends the line or takes a colon or a spaced hyphen, in every mode ("The short answer is no" passes). Fix: call it a summary, or say the answer.
+- House rule (house.py): blocks a date written as our logs write it ("lands 12-24", "his 12-23 note", "12-24 10:23pm") only in the text of a piece other people read (day past 12; doc_audit.py leaves speaker notes alone): doc_audit.py on a live Doc or deck, all text of a batchUpdate push (speaker notes included, so a push is stricter than the audit), a Docs tool call the copy hook reads as a doc send (a Drive connector upload is caught by doc_audit.py at the To review door). Fix: Dec 24.
+- Passes: count ranges ("10-12 people", "on 10-12 key accounts"), time slots ("from 10-12", "10-12: Opening"), age bands ("(10-12)"), any pair with a day of 12 or under, ISO dates, chat sends, emails, tickets, file writes and deslop_check.py (our notes use mm-dd).
+- Hook: piece_tells.check_piece_tells via run_send_checks(body, "doc"); tests in tests/deslop/test_piece_tells.py.
+
+## Lines that lean on a past meeting (2026-12-26)
+His words, 12-21 on a client proposal: "referencing sources, specific dates, etc for a specific document is such an AI slop ... If i was the president and i see 'based on what we shared last oct 23' like what is that".
+- Blocks, in a Doc or deck others read and with house rules off too: "based on what we shared", a shared, presented, sent, agreed or aligned verb with a person opening the clause (after a lead-in like "last week" or "then") or "as" before it and a month name with a day after it ("we shared a first look on October 27", "as presented in Sept 4"), the same verb with "last" and a date, and a dated meeting a word points back at ("per our Oct 23 deck"). Fix: say the thing itself so the piece stands on its own.
+- Passes: a month counts only as a whole word, full or short (Oct, October), so "agreed on decision 2" and "aligned on market 3" pass; a plain future date ("Ships Dec 24") and schedule lines in a SOW ("Final concepts presented on Jan 15", "after the Jan 15 workshop"); chat sends, emails, tickets and file writes, since a teammate who was in the meeting knows it.
+- Hook: piece_tells.check_provenance_dates, run by check_piece_tells via run_send_checks(body, "doc"); tests in tests/deslop/test_piece_tells.py.

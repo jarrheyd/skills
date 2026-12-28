@@ -21,6 +21,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from house import HOUSE  # noqa: E402
+from look_rules import cream_hits  # noqa: E402
 try: __import__('sys').path.insert(0, __import__('os').path.expanduser('~/.claude/hooks')); __import__('hooklog').install('design_slop')  # fire log for the experiments (10-26)
 except Exception: pass
 
@@ -30,6 +31,16 @@ SKIP = [
     "node_modules", "deslop/", "dist/", "build/", ".next/",
     "design-system/references/", "brand-system/references/",
 ]
+
+# Theme and style files where a page ground can live in code (tailwind.config.js, theme.ts). Only the cream check reads
+# these: the other tells are CSS and markup patterns (a warm app ground sat in .ts and .js).
+THEME_EXTS = {".ts", ".js", ".mjs", ".cjs"}
+
+
+def theme_file(fp):
+    return bool(fp) and not any(s in fp for s in SKIP) and ".min." not in os.path.basename(fp) \
+        and os.path.splitext(fp)[1].lower() in THEME_EXTS and not re.search(r"(?i)[.-](?:test|spec)\.|/tests?/|__tests__", fp)
+
 
 def relevant(fp):
     if not fp or any(s in fp for s in SKIP) or ".min." in os.path.basename(fp):
@@ -53,10 +64,14 @@ TELLS = [
      "the generic AI shadow rgba(0,0,0,0.1) - use a real, brand-derived shadow or none"),
     (r"(?i)border\s*:\s*1px\s+solid\s+rgba\([^)]*,\s*0?\.0[0-8]\s*\)",
      "ultra-faint hairline card border (rgba alpha <= .08) - the invisible AI card outline"),
+    # reel DfxOhZmyLXz 11-16. Real question: "does the full-height block fit the phone screen?"
+    # 100vh is taller than the visible area in mobile Safari; a 100dvh line in the same rule passes.
+    (r"(?i)(?<![\w-])(?:min-|max-)?height\s*:\s*100vh\s*(?:!important\s*)?[;}](?![^{}]*100dvh)",
+     "height: 100vh - in mobile Safari it runs under the browser bar; use 100dvh (keep 100vh one line above as a fallback)"),
     (r"(?i)filter\s*:\s*blur\(\s*[2-9]\dpx",
      "decorative blur blob (filter: blur >= 20px) - AI background decoration; delete it"),
-    (r"(?i)font-family\s*:[^;{}]*\b(?:Inter|Geist|Space\s+Grotesk)\b",
-     "Inter / Geist / Space Grotesk - the default AI UI typefaces; choose type with intent"),
+    (r"(?i)font-family\s*:[^;{}]*\b(?:Inter|Geist|Space\s+Grotesk|Bricolage\s+Grotesque|Instrument\s+Sans|Space\s+Mono)\b",
+     "Inter / Geist / Space Grotesk / Bricolage Grotesque / Instrument Sans / Space Mono - the fonts AI builders reach for (charles.unemployed reel 11-14); pick from design-slop-patterns.md section 8"),
     (r"(?i)\blucide(?:-react|-icons?)?\b|data-lucide",
      "Lucide icons - the default AI icon set; pick icons that fit the brand"),
     (r'(?i)class(?:Name)?\s*=\s*["\'][^"\']*\b(?:terminal|code-window|window-dots|traffic-lights?)\b',
@@ -65,7 +80,7 @@ TELLS = [
      "AI indigo (#4f46e5 / #4338ca) - Tailwind's default button color, the reason AI sites lean purple; choose a color with brand intent"),
     (r"(?i)\bfrom-(?:purple|violet|indigo|fuchsia)-\d{2,3}\b|\b(?:via|to)-(?:purple|violet|indigo|fuchsia)-\d{2,3}\b",
      "Tailwind purple / indigo gradient (from-purple-500 to-blue-500) - the AI hero gradient; one brand color with intent"),
-    (r"(?i)\bfont-(?:inter|geist)\b|family=(?:Inter|Geist|Space\+Grotesk)\b|import\s*\{[^}]*\b(?:Inter|Geist|Space_Grotesk)\b[^}]*\}\s*from\s*[\"'](?:next/font|geist)",
+    (r"(?i)\bfont-(?:inter|geist)\b|family=(?:Inter|Geist|Space\+Grotesk|Bricolage\+Grotesque|Instrument\+Sans|Space\+Mono)\b|import\s*\{[^}]*\b(?:Inter|Geist|Space_Grotesk|Bricolage_Grotesque|Instrument_Sans|Space_Mono)\b[^}]*\}\s*from\s*[\"'](?:next/font|geist)",
      "Inter / Geist loaded as the page font (class, Google Fonts link or next/font) - the default AI typeface; choose type with intent"),
     (r"\bbg-clip-text\b",
      "gradient text (bg-clip-text) - a strong AI landing-page tell"),
@@ -75,6 +90,10 @@ TELLS = [
      "left-border accent stripe (border-l-4) - the generic 'accent card' move"),
     (r"\bblur-(?:2xl|3xl|\[(?:[2-9]\d|\d{3})px\])\b",
      "decorative blur blob or halo (blur-3xl) - AI background decoration; delete it"),
+    (r"(?is)(?:conic|linear|radial)-gradient\((?:[^()]|\([^()]*\))*?(?:#f0f\b|#ff00ff|\bmagenta\b|\bfuchsia\b)(?:[^()]|\([^()]*\))*?(?:#0ff\b|#00ffff|\bcyan\b|\baqua\b)|(?:conic|linear|radial)-gradient\((?:[^()]|\([^()]*\))*?(?:#0ff\b|#00ffff|\bcyan\b|\baqua\b)(?:[^()]|\([^()]*\))*?(?:#f0f\b|#ff00ff|\bmagenta\b|\bfuchsia\b)",
+     "iridescent rainbow gradient (magenta and cyan stops in one gradient) - the holographic 'thin film' AI render (reel DffEWqKhKWo); use a material with intent: grain, halftone, paper, a real photo"),
+    (r"\bfrom-(?:fuchsia|pink)-\d+\b[^\"'`\n]*?\b(?:via|to)-(?:cyan|sky)-\d+\b|\bfrom-(?:cyan|sky)-\d+\b[^\"'`\n]*?\b(?:via|to)-(?:fuchsia|pink)-\d+\b",
+     "iridescent rainbow gradient in Tailwind (from-fuchsia/pink to cyan/sky) - the holographic AI render; use a material with intent"),
     (r"(?i)\b(?:supercharge|turbocharge|unleash|revolutioni[sz]e|game[- ]chang(?:er|ing)|elevate your)\b",
      "AI launch-page copy ('supercharge your workflow') - say what it does in plain words"),
 ]
@@ -248,6 +267,15 @@ def hard_stops(body):
     return True
 
 
+def scrim(inner):
+    """One color fading to transparent is a photo scrim or edge fade, not decoration (11-11 h2h: Agos brand page)."""
+    if 'transparent' not in inner.lower():
+        return False
+    inner = re.sub(r"(?i)color-mix\(in \w+,\s*([^,]+?)\s+\d+%,\s*transparent\)", r"\1", inner)
+    colors = re.findall(r"(?i)#[0-9a-f]{3,8}\b|(?:rgb|hsl)a?\([^)]*\)|var\(--[\w-]+\)|\bcurrentColor\b|\b(?:black|white)\b", inner)
+    return len({c.lower().replace(' ', '') for c in colors}) <= 1
+
+
 def overgradient(content):
     content = re.sub(r"/\*[\s\S]*?\*/", '', content)
     n = 0
@@ -262,7 +290,7 @@ def overgradient(content):
             continue
         rule = content[content.rfind('{', 0, match.start()) + 1:content.find('}', end) if '}' in content[end:] else end]
         thin = any(0 < float(v) <= 4 for v in re.findall(r"(?i)(?:^|;)\s*(?:height|width)\s*:\s*((?:\d+(?:\.\d+)?|\.\d+))px\b", rule))
-        if thin or (depth == 0 and hard_stops(content[start:end - 1])):
+        if thin or (depth == 0 and hard_stops(content[start:end - 1])) or scrim(content[start:end - 1]):
             continue
         n += 1
     if n >= 4:
@@ -292,16 +320,25 @@ def main():
     if tool not in ("Write", "Edit", "MultiEdit"):
         sys.exit(0)
     fp = ti.get("file_path", "")
-    if not relevant(fp):
+    theme = not relevant(fp) and theme_file(fp)
+    if not relevant(fp) and not theme:
         sys.exit(0)
     content = extract(tool, ti)
     if not content:
+        sys.exit(0)
+    if theme:
+        named = re.search(r"(?i)theme|tokens?|colou?rs?|palette|tailwind", os.path.basename(fp))
+        hits = cream_hits(content, theme="named" if named else True)
+        if hits:
+            print(f"Design AI-Slop BLOCKED - warm page ground in {os.path.basename(fp)}:\n  - " + hits[0], file=sys.stderr)
+            sys.exit(2)
         sys.exit(0)
 
     hits = [msg for rx, msg in TELLS if re.search(rx, content)]
     hits += overgradient(content)
     hits += eyebrow(content)
     hits += catalog_tells(content, fp)
+    hits += cream_hits(content)
 
     if hits:
         parts = [f"Design AI-Slop BLOCKED - {len(hits)} tell(s) in {os.path.basename(fp)}:\n"]

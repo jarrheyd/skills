@@ -26,7 +26,7 @@ The audience is product managers and designers. Every word the skill emits, in f
 
 1. Plain language everywhere, per `references/plain-language.md`. This outranks brevity.
 2. Never infer unwritten intent. When sources conflict or are silent, ask the user (grill-me style) and record the answer in the intent model. An expectation that was never confirmed cannot produce a DRIFTED or MISSING verdict.
-3. Every verdict cites its evidence: a screenshot, or a named place in the code. No citation, no finding.
+3. Every verdict cites its evidence: a screenshot, or a named place in the code. A finding without a citation gets dropped.
 4. Alignment and code quality never mix. If code quality problems surface, one line pointing to /code-review, nothing more.
 5. Show before sending: PR comments and tickets are drafts until the user says go. The report is local HTML; nothing is published anywhere by default.
 6. Intent models live in `~/.product-review/<project>/` and never leave the machine. They hold the user's candid expectations.

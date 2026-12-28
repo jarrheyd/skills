@@ -115,8 +115,11 @@ CONCEDE = re.compile(r"(?i)\b(?:the same|about the same|similar|close|equal|even
 def check_concede_reveal(text):
     """'the margin is about the same, they just sell more' - concede, then reveal with
     'just'. Lead with the real point."""
+    # 12-12: a sent email said "more or less the same in terms of scope, we just made the
+    # content more detailed". "more or less" is his spoken hedge, not a twist set up for a reveal.
     return [(text[:m.start()].count("\n") + 1, "[BLOCK] concede-then-reveal ('about the same, they just ...') - lead with the real point")
-            for m in CONCEDE.finditer(text)]
+            for m in CONCEDE.finditer(text)
+            if not re.search(r"(?i)\bmore\s+or\s+less\s+$", text[:m.start()])]
 
 
 SELF_GRADING = re.compile(r"\b(the number that matters|the most honest)\b", re.I)
@@ -163,7 +166,7 @@ def check_location_pitch(text):
 # end of the document etc - fix that systematically". His calls go to him as grill cards the turn the
 # material is made; his answer goes into the section it belongs to; what waits on others sits in the
 # timeline with an owner and a date. House rule.
-PARKED_OPEN = re.compile(r"(?im)^[ \t#*>-]*(?:still to decide|still to be decided|to be decided|open (?:questions|items|calls|decisions)|pending decisions|decisions pending|tbd|questions for (?:you|him|jarrhey))\b[^\n]{0,40}$")
+PARKED_OPEN = re.compile(r"(?im)^[ \t#*>-]*(?:still to decide|still to be decided|still open|to be decided|open (?:questions|items|calls|decisions)|pending decisions|decisions pending|tbd|questions for (?:you|him|jarrhey))\b[^\n]{0,40}$")
 
 
 def check_parked_open_items(text):
@@ -174,7 +177,117 @@ def check_parked_open_items(text):
             for m in PARKED_OPEN.finditer(text)]
 
 
+# Slogan titles and personified product lines on slides and docs. His note 11-11 on the TSH FAQ
+# deck: 'what do you mean we would put "One QR code, one page" huhuhu the cringe is so strong', and
+# 'some sentences are so hard to understand'. A title says the actual thing ("A QR code in the
+# building"), never a chant ("One X, one Y", "Search comes first") or a thing that waits or wants.
+# 11-12 'one person, many hands' got into the team-wide deck inside a <p> and a JS string: the chant is
+# any short standalone 'one X, one/many/every/all/no Y' (comma or period), on its own line, in a tag or in quotes.
+SLOGAN_ONE_ONE = re.compile(r"""(?im)(?:^[ \t#*>-]*(?:"[\w-]+":\s*")?|>\s*|["'`]\s*)(?:one|single)\s+[\w-]+(?:\s+[\w-]+)?[,.]\s*(?:one|single|many|every|all|no|zero|countless)\s+[\w-]+(?:\s+[\w-]+)?[.!]?(?=\s*["'`<]|"?,?[ \t]*$)""")
+SLOGAN_COMES_FIRST = re.compile(r'(?im)^[ \t#*>-]*(?:"[\w-]+":\s*")?[\w-]+(?:\s+[\w-]+){0,3}\s+comes?\s+first[.!]?"?,?[ \t]*$')
+# 11-16 owner note on a client deck: a title such as "Where it is going, and what we build next" is slop,
+# "phrase 1, phrase 2". A title line made of two wh-clauses joined by ", and".
+WH_PAIR = re.compile(r'(?im)^[ \t#*>-]*(?:where|what|how|why|who|when)\b[^,\n?]{2,40},\s+and\s+(?:where|what|how|why|who|when)\b[^,\n?]{2,40}[.:]?[ \t]*$')
+PERSONIFIED = re.compile(r'(?im)^[ \t#*>-]*(?:"[\w-]+":\s*")?(?:a|an|the)\s+(?:chatbot|bot|feature|page|form|release|phase|build|plan|tool|system|app)\s+(?:waits|wants|loves|knows|asks)\b')
+
+
+def check_slogan_title(text):
+    """Chant titles ('One QR code, one page', 'Search comes first') and products that wait or want."""
+    out = []
+    for rx, why in ((SLOGAN_ONE_ONE, "'one X, one Y' chant"), (SLOGAN_COMES_FIRST, "'X comes first' slogan"),
+                    (PERSONIFIED, "a product that waits or wants"),
+                    (WH_PAIR, "two wh-clauses paired as a title")):
+        for m in rx.finditer(text):
+            out.append((text[:m.start()].count("\n") + 1, f"[BLOCK] slogan title, {why} ('{m.group(0).strip()}') - say the actual thing in plain words"))
+    return out
+
+
+# 11-17 his note on a client deck: "so many AI slop like \"phrase, phrase\" this is like the 3rd time
+# im calling it out". Real question: does a line stand as two noun bits split by a comma instead of a
+# sentence ("Anna, mornings", "People, day one", "The home, day one to week three")? The deck audit
+# (doc_audit.py) caught it only on Slides pushes; this catches it on every write.
+PAIR_SKIP = re.compile(r"(?i)^(?:hi|hello|hey|thanks|thank you|ok|okay|yes|no|sure|sorry|dear|best|cheers|regards|sincerely|i|we|you|they|he|she|it|i'm|we're|it's|how|what|where|why|who|when)\b")
+
+
+def check_phrase_pair(text):
+    out = []
+    for ln, line in enumerate(text.split("\n"), 1):
+        l = re.sub(r"^[ \t]*(?:#{1,6}\s+|[-*>]\s+|\d+[.)]\s+)?", "", line).strip().strip("*_").strip()
+        if not l or not l[0].isupper() or PAIR_SKIP.match(l) or re.search(r"[.!?;:|`{}()\[\]=<>/\\\"]", l):
+            continue
+        parts = l.split(", ")
+        # a schedule gloss is a time, not a second noun bit ("Migration, in three weeks"; same exception as the heading-comma rule)
+        if re.search(r",\s+in\s+(?:a|an|one|two|three|four|five|six|seven|eight|nine|ten|\d+)\s+(?:second|minute|hour|day|week|month|year|quarter)s?\b", l, re.I):
+            continue
+        # 11-22: "SAQ A, other fixes" heads a list in his own send to Rei; "X, other Y" is his
+        if (len(parts) == 2 and len(l.split()) <= 8 and not re.match(r"other\s", parts[1]) and all(1 <= len(p.split()) <= 5 for p in parts)
+                and not re.search(r"(?i)\b(and|or|but|so|then|is|are|was|were|has|have|will|can)\b|n't\b|\d", l)
+                and not re.search(r"\d(:\d\d)?\s?(am|pm)\b|\d{4}", l, re.I)
+                and not all(re.fullmatch(r"[\w'-]*[A-Z][\w'-]*", p) for p in parts)):
+            out.append((ln, f"[BLOCK] 'phrase, phrase' fragment ('{l}') - write it as one plain sentence"))
+    return out
+
+
+
+# Our working notes left in a piece other people read. His note 11-27 on the client guide: "some of
+# the content here looks like internal notes like 'No screenshot: needs a submitted test booking' - can
+# we make this something i can share to people in the client team even ones without context". A line that
+# starts with a missing-asset note or a note to ourselves is ours, not the reader's: get the asset or cut it.
+INTERNAL_NOTE = re.compile(r"(?im)^[ \t#*>|-]*(?:\(|\[)?(?:no (?:screenshot|image|photo|picture|recording|video)(?: yet)?|(?:screenshot|image|photo|picture|recording) (?:pending|missing|to follow|tbd|needed)|note to self|internal note|todo|fixme)\s*[:\-)\]][^\n]{0,120}$")
+
+
+def check_internal_notes(text):
+    """A line that is our own working note ('No screenshot: needs ...', 'TODO:') in a piece for readers."""
+    return [(text[:m.start()].count("\n") + 1, f"[BLOCK] internal note in a reader's piece ('{m.group(0).strip()[:60]}') - get the screenshot or fact now, or cut the line; the reader has no context for our to-dos")
+            for m in INTERNAL_NOTE.finditer(text)]
+
+
+# 12-12 keeper, from his open deslop notes (sync.py): four lines he called out that no check caught.
+# Real question: does a heading or line pose as a slogan instead of saying the thing?
+#   "that is the real limit now, more than the tools" (A5fb23911e): the "real X, more than Y" reveal
+#   "What goes live, now to March" (A02e183d44): a wh-clause title with a comma tail
+#   "Search, preview, and download" (Dmx76nnhs8789): a bare three-verb label line
+#   "Behind the numbers and data sources" (Adfe8944fb): a "Behind the X" headline
+REAL_X_MORE_THAN = re.compile(r"(?i)\bthe real (?:limit|problem|bottleneck|constraint|issue|cost|risk|work|question|job)\b[^.\n]{0,15}?,?\s+(?:more|rather|not)\s+than\b")
+WH_COMMA_TITLE = re.compile(r"(?m)^[ \t#*>-]*(?:What|Where|How|Who|When|Why)\b[^,\n?.!]{2,30},\s+[^,\n?.!]{2,25}[.:]?[ \t]*$")
+TRIPLE_LABEL = re.compile(r"(?m)^[ \t#*>-]*[A-Z][a-z]+, [a-z]+,? and [a-z]+\.?[ \t]*$")
+BEHIND_THE = re.compile(r"(?m)^[ \t#*>-]*Behind the [\w -]{2,40}[ \t]*$")
+# 12-16 keeper, his notes on a screens deck before it went out (flagged-why.jsonl 12-16):
+#   "Intro 1 of 3": a numbered N of M caption; "Every main screen in Acme today, in order, ... Happy paths first.": a cover
+#   line about the deck, not the app. Real question: does the line talk about the deck instead of showing the thing?
+N_OF_M_CAPTION = re.compile(r"(?m)^[ \t#*>-]*[A-Z][a-z]+(?: [a-z]+)? \d+ of \d+[ \t]*$")
+# 12-16 his deslop note on the same deck (flagged.txt): "Dec 16 test account, so lists start empty. Camera and contacts need a
+#   real phone." says how the screens were captured, and the cover title "Acme today" ("Even the title is an ai tell").
+DECK_NOTE = re.compile(r"(?i)\bevery (?:main )?screen\b[^.\n]{0,40}\bin order\b|\bhappy paths? first\b|\btest account, so\b|\bneeds? a real (?:phone|device)\b")
+X_TODAY_TITLE = re.compile(r"(?m)^[ \t#*>-]*[A-Z][\w-]*(?: [A-Z][\w-]*)? today[ \t]*$")
+
+
+def _title_hits(text, tells):
+    out = []
+    for rx, why in tells:
+        for m in rx.finditer(text):
+            out.append((text[:m.start()].count("\n") + 1, f"[BLOCK] {why} ('{m.group(0).strip()[:70]}') - say what is there in a plain sentence"))
+    return out
+
+
+# Ordinary UI and chat text says "Step 2 of 4" and "Due today", so these two run only on a piece others read
+# (piece_tells.check_piece_tells), never on every file write or chat send.
+_CAPTION_TELLS = ((N_OF_M_CAPTION, "numbered N of M caption"), (X_TODAY_TITLE, "'<name> today' title"))
+
+
+def check_caption_tells(text):
+    return _title_hits(text, _CAPTION_TELLS)
+
+
+def check_title_tells(text, captions=True):
+    tells = ((REAL_X_MORE_THAN, "'the real X, more than Y' reveal"), (WH_COMMA_TITLE, "wh-clause title with a comma tail"),
+             (TRIPLE_LABEL, "bare three-word label line"), (BEHIND_THE, "'Behind the X' headline"),
+             (DECK_NOTE, "a line about the deck, not the thing"))
+    return _title_hits(text, tells) + (check_caption_tells(text) if captions else [])
+
+
 def check_shape_tells(text):
     return (check_negation_flip(text) + check_mirrored_pair(text)
             + check_fragment_run(text) + check_concede_reveal(text) + check_self_grading(text)
-            + check_paperwork(text) + check_location_pitch(text) + check_parked_open_items(text))
+            + check_paperwork(text) + check_location_pitch(text) + check_parked_open_items(text) + check_slogan_title(text) + check_phrase_pair(text)
+            + check_title_tells(text, captions=False))

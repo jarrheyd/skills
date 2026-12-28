@@ -66,7 +66,7 @@ do, because it tells the reader whether to call an engineer or fix the test.
   flow (the simulator driver wedged, the backend was down, a shared account was
   evicted). Name it so it is never counted against the app.
 
-How to tell them apart, mechanically:
+Tell them apart with these checks:
 
 1. On any failed step, take a screenshot and read the app's process state and the
    current screen's element tree.

@@ -108,7 +108,7 @@ const mostSaturated = () => {
   return cs.length ? cs.sort((a, b) => sat(b) - sat(a))[0] : null;
 };
 
-const FALLBACK = { bg: '#FCFCFB', surface: '#F6F5F2', ink: '#2E2B27', muted: '#6E675F', primary: '#1E6B4F', accent: '#1E6B4F', ok: '#1E6B4F', bad: '#A4452C', line: '#E7E2DA' };
+const FALLBACK = { bg: '#FCFCFB', surface: '#F5F5F4', ink: '#2E2B27', muted: '#6E675F', primary: '#1E6B4F', accent: '#1E6B4F', ok: '#1E6B4F', bad: '#A4452C', line: '#E7E2DA' };
 
 const colors = {
   // Brand hues: name first, then require saturation so a light tint or border never wins.
