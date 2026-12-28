@@ -1,5 +1,33 @@
 # Changelog
 
+## 2.4.0
+
+### Minor Changes
+
+- [#8](https://github.com/jarrheyd/skills/pull/8) [`ddc8166`](https://github.com/jarrheyd/skills/commit/ddc8166b814616728a3f4a5524ff30984539ea6c) Thanks [@jarrheyd](https://github.com/jarrheyd)! - Deslop blocks source lines and sweep headlines in shown copy, comma-pair headlines, one-line verdict sentences, noun-that-verb taglines, internal to-do notes in reader pieces, and cream backgrounds in CSS and Slides decks.
+
+- [#8](https://github.com/jarrheyd/skills/pull/8) [`ddc8166`](https://github.com/jarrheyd/skills/commit/ddc8166b814616728a3f4a5524ff30984539ea6c) Thanks [@jarrheyd](https://github.com/jarrheyd)! - qa-review adds a ship check script and Playwright console and network watching, and deslop gains a reply hook plus new abstract, clipped-pair, and coined-term tells.
+
+### Patch Changes
+
+- [#8](https://github.com/jarrheyd/skills/pull/8) [`ddc8166`](https://github.com/jarrheyd/skills/commit/ddc8166b814616728a3f4a5524ff30984539ea6c) Thanks [@jarrheyd](https://github.com/jarrheyd)! - Deslop now blocks feelings written as body parts and bold-colon leads in HTML, flags 100vh heights, and names the em dash swap in the reply hook.
+
+- [#8](https://github.com/jarrheyd/skills/pull/8) [`ddc8166`](https://github.com/jarrheyd/skills/commit/ddc8166b814616728a3f4a5524ff30984539ea6c) Thanks [@jarrheyd](https://github.com/jarrheyd)! - Deslop blocks numbered "N of M" captions, lines about the deck instead of the screens, and "<name> today" titles, and checks screenshot captions against the screen's own text.
+
+- [#8](https://github.com/jarrheyd/skills/pull/8) [`ddc8166`](https://github.com/jarrheyd/skills/commit/ddc8166b814616728a3f4a5524ff30984539ea6c) Thanks [@jarrheyd](https://github.com/jarrheyd)! - Deslop reads copy inside Figma plugin scripts and logs Figma writes, allows product names that contain a jargon word (set DESLOP_PRODUCT_PREFIXES), and the doc audit flags repeated phrases, long slide titles, and one owner copied into every row.
+
+- [#8](https://github.com/jarrheyd/skills/pull/8) [`ddc8166`](https://github.com/jarrheyd/skills/commit/ddc8166b814616728a3f4a5524ff30984539ea6c) Thanks [@jarrheyd](https://github.com/jarrheyd)! - Deslop blocks lines in a Doc or deck that lean on a past meeting the reader never saw. Hook and file details now load from references/hooks.md, and the log-style date check is listed with the house rules.
+
+- [#8](https://github.com/jarrheyd/skills/pull/8) [`ddc8166`](https://github.com/jarrheyd/skills/commit/ddc8166b814616728a3f4a5524ff30984539ea6c) Thanks [@jarrheyd](https://github.com/jarrheyd)! - Deslop blocks a "The short answer" or "Short version" label that ends a line or takes a colon, and, with house rules on, blocks log-style dates such as "lands 12-24" or "his 12-23 note" (day past 12) in the text of Docs and decks other people read (doc_audit.py on slide and doc text, where it leaves speaker notes alone; all batchUpdate push text, notes included; Docs tool calls the copy hook reads as doc sends). Chat sends, emails, tickets, file writes and deslop_check.py still let those dates through.
+
+- [#8](https://github.com/jarrheyd/skills/pull/8) [`ddc8166`](https://github.com/jarrheyd/skills/commit/ddc8166b814616728a3f4a5524ff30984539ea6c) Thanks [@jarrheyd](https://github.com/jarrheyd)! - Deslop blocks slogan-style title lines, such as comma-tail question titles, bare three-word labels, and "Behind the" headlines, and lets "more detailed" and "more or less the same" through.
+
+- [#8](https://github.com/jarrheyd/skills/pull/8) [`ddc8166`](https://github.com/jarrheyd/skills/commit/ddc8166b814616728a3f4a5524ff30984539ea6c) Thanks [@jarrheyd](https://github.com/jarrheyd)! - Deslop blocks a warm page ground set in a theme or Tailwind file (.ts, .js), and flags warmer creams with a smaller red-blue gap than before while neutrals such as #f5f5f4 still pass. The qa-review default report surface moves to the neutral #F5F5F4.
+
+- [#8](https://github.com/jarrheyd/skills/pull/8) [`ddc8166`](https://github.com/jarrheyd/skills/commit/ddc8166b814616728a3f4a5524ff30984539ea6c) Thanks [@jarrheyd](https://github.com/jarrheyd)! - Retro harvest drops valley wakes in their newer "From the valley:" wording, and keeps a relay of the person's own unread messages.
+
+- [#8](https://github.com/jarrheyd/skills/pull/8) [`ddc8166`](https://github.com/jarrheyd/skills/commit/ddc8166b814616728a3f4a5524ff30984539ea6c) Thanks [@jarrheyd](https://github.com/jarrheyd)! - The sloplint wrapper passes a linter crash through instead of exiting 0, and the ship check warns when `npm audit` did not run and no longer fails on public env names such as an admin email. N of M captions and "X today" titles block only in docs and decks others read, a product name set in DESLOP_PRODUCT_PREFIXES is skipped by the word-density count, and `npm test` now runs the tests that sit next to each skill.
+
 ## 2.3.0
 
 ### Minor Changes
