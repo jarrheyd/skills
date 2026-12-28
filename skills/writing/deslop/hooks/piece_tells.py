@@ -69,7 +69,8 @@ def check_provenance_dates(text):
 
 def check_piece_tells(text):
     """BLOCK: lines leaning on a past meeting (any reader), and log-style mm-dd dates (house rule), in a piece others read."""
-    out = check_provenance_dates(text)
+    from shape_tells import check_caption_tells
+    out = check_provenance_dates(text) + check_caption_tells(text)
     if not _house():
         return out
     for m in PIECE_DATE.finditer(text):

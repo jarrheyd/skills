@@ -2,7 +2,7 @@
 import json,os,sys,tempfile
 d=tempfile.mkdtemp(); T1=os.path.join(d,"t1.jsonl"); T2=os.path.join(d,"t2.jsonl")
 open(T1,"w").write(json.dumps({"type":"assistant","message":{"content":[{"type":"text","text":"Done \u2014 shipped it \u00b7 see `a\u2014b` here.\n```\nx \u2014 y\n```"}]}})+"\n")
-H=os.path.expanduser("~/.claude/skills/deslop/hooks/reply_slop_hook.py")
+H=os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","hooks","reply_slop_hook.py")
 log=tempfile.mktemp()
 env=dict(os.environ,HOME=os.environ["HOME"])
 sys.path.insert(0,os.path.dirname(H)); import reply_slop_hook as R

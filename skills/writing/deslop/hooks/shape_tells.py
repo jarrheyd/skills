@@ -262,19 +262,32 @@ DECK_NOTE = re.compile(r"(?i)\bevery (?:main )?screen\b[^.\n]{0,40}\bin order\b|
 X_TODAY_TITLE = re.compile(r"(?m)^[ \t#*>-]*[A-Z][\w-]*(?: [A-Z][\w-]*)? today[ \t]*$")
 
 
-def check_title_tells(text):
+def _title_hits(text, tells):
     out = []
-    for rx, why in ((REAL_X_MORE_THAN, "'the real X, more than Y' reveal"), (WH_COMMA_TITLE, "wh-clause title with a comma tail"),
-                    (TRIPLE_LABEL, "bare three-word label line"), (BEHIND_THE, "'Behind the X' headline"),
-                    (N_OF_M_CAPTION, "numbered N of M caption"), (DECK_NOTE, "a line about the deck, not the thing"),
-                    (X_TODAY_TITLE, "'<name> today' title")):
+    for rx, why in tells:
         for m in rx.finditer(text):
             out.append((text[:m.start()].count("\n") + 1, f"[BLOCK] {why} ('{m.group(0).strip()[:70]}') - say what is there in a plain sentence"))
     return out
+
+
+# Ordinary UI and chat text says "Step 2 of 4" and "Due today", so these two run only on a piece others read
+# (piece_tells.check_piece_tells), never on every file write or chat send.
+_CAPTION_TELLS = ((N_OF_M_CAPTION, "numbered N of M caption"), (X_TODAY_TITLE, "'<name> today' title"))
+
+
+def check_caption_tells(text):
+    return _title_hits(text, _CAPTION_TELLS)
+
+
+def check_title_tells(text, captions=True):
+    tells = ((REAL_X_MORE_THAN, "'the real X, more than Y' reveal"), (WH_COMMA_TITLE, "wh-clause title with a comma tail"),
+             (TRIPLE_LABEL, "bare three-word label line"), (BEHIND_THE, "'Behind the X' headline"),
+             (DECK_NOTE, "a line about the deck, not the thing"))
+    return _title_hits(text, tells) + (check_caption_tells(text) if captions else [])
 
 
 def check_shape_tells(text):
     return (check_negation_flip(text) + check_mirrored_pair(text)
             + check_fragment_run(text) + check_concede_reveal(text) + check_self_grading(text)
             + check_paperwork(text) + check_location_pitch(text) + check_parked_open_items(text) + check_slogan_title(text) + check_phrase_pair(text)
-            + check_title_tells(text))
+            + check_title_tells(text, captions=False))
