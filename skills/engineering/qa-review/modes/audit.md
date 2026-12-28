@@ -43,4 +43,4 @@ Never greenlight with a red flow "explained away" in prose. A CRASH or DEFECT is
 
 ## Ship check
 
-Before the verdict, run `node <skill>/scripts/ship-check.mjs --repo <repo>` (add `--domain` when the app sends email, `--audit` for the dependency audit). Any FAIL makes the verdict NOT READY. Put every WARN and every "Needs a person" line in the verdict, each marked confirmed or open.
+Before the verdict, run `node <skill>/scripts/ship-check.mjs --repo <repo>` (add `--domain` when the app sends email, `--audit` for the dependency audit). Any FAIL makes the verdict NO-GO. Put every WARN and every "Needs a person" line in the verdict, each marked confirmed or open.

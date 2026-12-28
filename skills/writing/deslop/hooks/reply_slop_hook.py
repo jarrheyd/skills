@@ -80,8 +80,11 @@ def prompt(ev):
     sid = ev.get("session_id", "")
     last = None
     try:
-        with open(LOG) as f:
-            for line in f:
+        with open(LOG, "rb") as f:
+            # only the tail: the log grows by a row a reply, and this chat's last row is near the end
+            f.seek(0, os.SEEK_END)
+            f.seek(max(0, f.tell() - 512 * 1024))
+            for line in f.read().decode("utf-8", "replace").splitlines():
                 try:
                     r = json.loads(line)
                 except Exception:

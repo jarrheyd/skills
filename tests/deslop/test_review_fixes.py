@@ -13,6 +13,11 @@ from shape_tells import check_shape_tells  # noqa: E402
 
 
 class ReviewFixes(unittest.TestCase):
+    def test_cream_text_color_is_not_a_background(self):
+        from look_rules import cream_hits
+        self.assertEqual(cream_hits("--foreground: #f5f1e8; --accent-foreground: #fffbeb;"), [])
+        self.assertTrue(cream_hits("--background: #f5f1e8;"))
+
     def test_product_prefix_skips_word_density(self):
         # The real question: does a product name that holds a flagged word still count as AI filler?
         text = "Acme Nexus ships. Acme Nexus runs. " + "word " * 60

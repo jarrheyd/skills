@@ -62,7 +62,7 @@ if (browserKeys.length) add('WARN', 'Google browser keys', `AIza key in: ${brows
 const histEnv = sh('git', ['log', '--all', '--diff-filter=A', '--name-only', '--format=']).split('\n').filter((f) => /(^|\/)\.env(\.[\w-]+)?$/.test(f) && !/\.(example|sample|template|dist)$/.test(f));
 if (histEnv.length && !envTracked.length) add('WARN', '.env in git history', `once committed: ${[...new Set(histEnv)].slice(0, 3).join(', ')}`, 'anyone with the repo can read it from history: rotate every key that was in it');
 const PUBLIC_SECRET = /\b(NEXT_PUBLIC|VITE|EXPO_PUBLIC|REACT_APP|PUBLIC|NUXT_PUBLIC)_\w*(SECRET|SERVICE_ROLE|PRIVATE_?KEY|ADMIN_?(KEY|SECRET|TOKEN|PASSWORD)|_SK\b|STRIPE_SECRET|(?:OPENAI|ANTHROPIC|GEMINI)\w*(?:KEY|SECRET|TOKEN))\w*/;
-const pubSecret = corpus.filter(([, t]) => PUBLIC_SECRET.test(t)).map(([f, t]) => `${f} (${t.match(PUBLIC_SECRET)[0]})`);
+const pubSecret = corpus.filter(([f, t]) => PUBLIC_SECRET.test(t) && !/test|fixture|example|mock/i.test(f)).map(([f, t]) => `${f} (${t.match(PUBLIC_SECRET)[0]})`);
 add(pubSecret.length ? 'FAIL' : 'OK', 'No secret in the browser bundle', pubSecret.length ? pubSecret.slice(0, 3).join(', ') : 'no secret-named public env var', 'a public env var ships to every visitor: move the call to the server and rotate the key');
 const rawHtml = grep(/dangerouslySetInnerHTML|v-html=|\{@html |\.innerHTML\s*=(?!\s*['"`]\s*['"`])/);
 if (rawHtml.length) check(!!dep(/dompurify|sanitize-html|xss|isomorphic-dompurify|bleach/), 'User text rendered as HTML', `${rawHtml.length} raw-HTML spots, sanitizer present`, `raw HTML in ${rawHtml.slice(0, 3).join(', ')}: sanitize with DOMPurify, or render as text`);

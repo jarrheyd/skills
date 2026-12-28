@@ -2,6 +2,8 @@
 import json, os, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from artifact_slop_hook import figma_text
+import tempfile
+os.environ["FIGMA_CHECK_LOG"] = tempfile.mktemp(suffix=".jsonl")  # never the real figmachecks.jsonl
 
 HOOK = os.path.join(os.path.dirname(os.path.abspath(__file__)), "artifact_slop_hook.py")
 

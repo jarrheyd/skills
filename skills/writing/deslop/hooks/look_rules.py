@@ -65,7 +65,7 @@ def cream_hits(content, theme=False):
     if re.search(r"cream-ok|warm-ok", content, re.I):
         return []
     hits = []
-    decl = r"(?i)(?:background(?:-color)?|--[\w-]*(?:bg|background|surface|paper|canvas|page|ground)[\w-]*)\s*:\s*([^;{}]+)"
+    decl = r"(?i)(?:background(?:-color)?|--[\w-]*(?:bg|background|surface|paper|canvas|page|(?<!fore)ground)[\w-]*)\s*:\s*([^;{}]+)"
     # a theme file is read for its ground tokens only: CSS strings inside .js are often scene art (a game's sand), not a page
     for m in ([] if theme else re.finditer(decl, content)):
         c = _cream_value(m.group(1))
