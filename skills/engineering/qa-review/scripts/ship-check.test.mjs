@@ -80,3 +80,10 @@ test('a public model name or base URL is not a secret', () => {
   const r = run(repo({ 'package.json': '{"dependencies":{"next":"14"}}', 'lib/ai.ts': 'const m = process.env.NEXT_PUBLIC_OPENAI_MODEL; const u = process.env.VITE_ANTHROPIC_BASE_URL;' }));
   assert.equal(row(r, 'No secret in the browser bundle').status, 'OK');
 });
+
+test('Firebase rules with public reads and signed-in writes warn, open writes fail', () => {
+  const r = run(repo({ 'package.json': '{}', 'firestore.rules': 'match /catalog/{d} { allow read: if true; allow write: if request.auth != null; }' }));
+  assert.equal(row(r, 'Firebase rules locked').status, 'WARN');
+  const w = run(repo({ 'package.json': '{}', 'firestore.rules': 'match /x/{d} { allow create: if true; }' }));
+  assert.equal(row(w, 'Firebase rules locked').status, 'FAIL');
+});

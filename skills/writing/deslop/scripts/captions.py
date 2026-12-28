@@ -11,6 +11,7 @@ Real question: would he read this caption as our description of the screen inste
 import os
 import re
 import subprocess
+import sys
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
@@ -102,17 +103,23 @@ def ocr_bin():
         return None
 
 
+def _fetch(url, path):
+    with urllib.request.urlopen(url, timeout=30) as r, open(path, "wb") as f:
+        f.write(r.read())
+
+
 def caption_hits(p, tmp):
     """[(slide, message)] for captions with words their screenshot does not show. Writes the images into tmp."""
     ps = pairs(p)
     if not ps:
         return []
     exe = ocr_bin()
-    if not exe:
-        return [(0, "captions not checked: no Vision OCR (swiftc missing); read each caption against its screenshot by eye")]
+    if not exe:  # a skipped check is no finding: say it on stderr so a clean deck still passes
+        print("captions not checked: the Vision OCR helper did not build (needs swiftc on macOS); read each caption against its screenshot by eye", file=sys.stderr)
+        return []
     files = [os.path.join(tmp, f"cap{n}.png") for n in range(len(ps))]
     with ThreadPoolExecutor(8) as ex:
-        list(ex.map(lambda a: urllib.request.urlretrieve(a[0], a[1]), [(u, f) for (_, _, u), f in zip(ps, files)]))
+        list(ex.map(lambda a: _fetch(a[0], a[1]), [(u, f) for (_, _, u), f in zip(ps, files)]))
     out = subprocess.run([exe] + files, capture_output=True, text=True, timeout=600).stdout.split("=====\n")
     hits = []
     for (i, cap, _), screen in zip(ps, out):

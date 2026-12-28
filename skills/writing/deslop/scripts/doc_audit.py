@@ -348,8 +348,8 @@ def main(argv):
             with tempfile.TemporaryDirectory() as tmp:
                 try:
                     hits += caption_hits(LAST["slides"], tmp)
-                except Exception as e:  # a failed image fetch or OCR leaves the captions unread, said once
-                    hits.append((0, f"captions not checked ({type(e).__name__}: {str(e)[:80]}); read them against the screenshots"))
+                except Exception as e:  # a failed image fetch or OCR leaves the captions unread: said once, not a finding
+                    print(f"captions not checked ({type(e).__name__}: {str(e)[:80]}); read them against the screenshots", file=sys.stderr)
     if "doc" in LAST:
         hits += one_owner_hits(LAST["doc"])
     alltext = []

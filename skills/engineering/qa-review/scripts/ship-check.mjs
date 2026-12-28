@@ -71,8 +71,11 @@ if (rawHtml.length) check(!!dep(/dompurify|sanitize-html|xss|isomorphic-dompurif
 const hooks = grep(/function\s+\w*webhook\w*\s*\(|\w*webhook\w*\s*=\s*(async\s*)?\(|\.(post|route|all)\(\s*['"`][^'"`]*webhook/i).filter((f) => /stripe|paymongo|xendit|maya|paypal|lemon|paddle|checkout|payment/i.test(text(f)) && !/\.(test|spec)\./.test(f));
 if (hooks.length) { const unsigned = hooks.filter((f) => !/constructEvent|verifySignature|signature|hmac|createHmac|timingSafeEqual|verifyWebhook/i.test(text(f))); add(unsigned.length ? 'WARN' : 'OK', 'Payment webhooks verify the signature', unsigned.length ? `no signature check seen in ${unsigned.slice(0, 3).join(', ')}` : `${hooks.length} webhook files check a signature`, 'verify the provider signature before marking anything paid; a fake "payment succeeded" is one curl away'); }
 if (dep(/supabase/)) check(corpus.some(([, t]) => /enable row level security/i.test(t)), 'Supabase row level security', 'RLS enabled in migrations', 'turn on RLS for every table: with the anon key anyone can query the whole database from the console');
-const fbRules = files.filter((f) => /(firestore|storage|database)\.rules(\.json)?$/.test(f)).filter((f) => /if\s+true|"\.(read|write)"\s*:\s*true/.test(text(f)));
-if (fbRules.length) add('FAIL', 'Firebase rules locked', `open rules in ${fbRules.join(', ')}`, 'rules that say "if true" let anyone read and write everything from the browser');
+const fbFiles = files.filter((f) => /(firestore|storage|database)\.rules(\.json)?$/.test(f));
+const fbWrite = fbFiles.filter((f) => /allow\s+(?:[\w,\s]*\b)?(?:write|create|update|delete)\b[^;]*:\s*if\s+true|"\.write"\s*:\s*true/.test(text(f)));
+const fbRead = fbFiles.filter((f) => !fbWrite.includes(f) && /if\s+true|"\.read"\s*:\s*true/.test(text(f)));
+if (fbWrite.length) add('FAIL', 'Firebase rules locked', `open writes in ${fbWrite.join(', ')}`, 'rules that let writes through with "if true" let anyone change or wipe your data from the browser');
+else if (fbRead.length) add('WARN', 'Firebase rules locked', `public reads in ${fbRead.join(', ')}`, 'anyone can read these paths from the browser: fine for a public catalog, not for anything personal');
 const uploads = grep(/multer|formidable|busboy|upload\(|getSignedUrl|createSignedUploadUrl|UploadFile|request\.files/).filter((f) => !/\.(test|spec)\./.test(f));
 if (uploads.length) check(uploads.some((f) => /mimetype|fileFilter|content-?type|allowedTypes|accept=|magic|file-type/i.test(text(f))), 'Upload type checked', 'file type checked on upload', `uploads in ${uploads.slice(0, 3).join(', ')}: check type and size on the server, not only accept= in the form`);
 
