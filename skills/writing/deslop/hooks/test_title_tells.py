@@ -21,8 +21,12 @@ if __name__ == "__main__":
 
 
 def test_deck_captions_1216():
-    from shape_tells import check_title_tells
-    assert check_title_tells("Intro 1 of 3")
+    from shape_tells import check_title_tells, check_deck_captions
+    from piece_tells import check_piece_tells
+    assert check_deck_captions("Intro 1 of 3") and check_piece_tells("Intro 1 of 3\n")
+    assert check_deck_captions("Acme today") and check_piece_tells("Acme today\n")
+    for line in ("Step 1 of 3", "Due today", "Open today", "Not today", "Intro 1 of 3", "Acme today"):
+        assert not check_title_tells(line + "\n"), line
     assert check_title_tells("Every main screen in Acme today, in order, from the store version.")
     assert check_title_tells("Happy paths first.")
     assert not check_title_tells("name 30 of 30 characters, subtitle 27 of 30")

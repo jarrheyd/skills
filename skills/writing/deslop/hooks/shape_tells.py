@@ -266,8 +266,16 @@ def check_title_tells(text):
     out = []
     for rx, why in ((REAL_X_MORE_THAN, "'the real X, more than Y' reveal"), (WH_COMMA_TITLE, "wh-clause title with a comma tail"),
                     (TRIPLE_LABEL, "bare three-word label line"), (BEHIND_THE, "'Behind the X' headline"),
-                    (N_OF_M_CAPTION, "numbered N of M caption"), (DECK_NOTE, "a line about the deck, not the thing"),
-                    (X_TODAY_TITLE, "'<name> today' title")):
+                    (DECK_NOTE, "a line about the deck, not the thing")):
+        for m in rx.finditer(text):
+            out.append((text[:m.start()].count("\n") + 1, f"[BLOCK] {why} ('{m.group(0).strip()[:70]}') - say what is there in a plain sentence"))
+    return out
+
+
+def check_deck_captions(text):
+    """Doc and deck text only (piece_tells.py): in app strings and chat, "Step 1 of 3", "Due today" and "Not today" are plain copy."""
+    out = []
+    for rx, why in ((N_OF_M_CAPTION, "numbered N of M caption"), (X_TODAY_TITLE, "'<name> today' title")):
         for m in rx.finditer(text):
             out.append((text[:m.start()].count("\n") + 1, f"[BLOCK] {why} ('{m.group(0).strip()[:70]}') - say what is there in a plain sentence"))
     return out

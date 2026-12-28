@@ -13,7 +13,7 @@ Catches the words, phrases, structures, and visual defaults that read as machine
 
 ## How it runs
 
-Hooks gate every Write, Edit and MultiEdit, artifact and Drive writes, sends (email, comments, chat messages) and document pushes from Bash. Every hit blocks and the block message names the tell: fix that line and write again. A reply hook scores each chat reply after it is out and tells the next turn what slipped.
+The plugin's hooks gate every Write, Edit and MultiEdit, and artifact, Drive and Figma writes. Every hit blocks and the block message names the tell: fix that line and write again. Three more hooks ship in `hooks/` but are wired by hand in `settings.json`: the copy hook on send tools (email, comments, chat messages), `bash_doc_gate.py` on Bash for document pushes, and `reply_slop_hook.py` on Stop and UserPromptSubmit, which scores each chat reply after it is out and tells the next turn what slipped.
 
 Which hook reads which file type, the bypass variables, the file table and how a flagged line becomes a regression case are in `references/hooks.md`. Read it when a block is unclear or before changing a hook.
 

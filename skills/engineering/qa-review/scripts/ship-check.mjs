@@ -60,7 +60,7 @@ if (browserKeys.length) add('WARN', 'Google browser keys', `AIza key in: ${brows
 // the logic attacks (other users' ids, price, role, races, negative amounts) go to "Needs a person".
 const histEnv = sh('git', ['log', '--all', '--diff-filter=A', '--name-only', '--format=']).split('\n').filter((f) => /(^|\/)\.env(\.[\w-]+)?$/.test(f) && !/\.(example|sample|template|dist)$/.test(f));
 if (histEnv.length && !envTracked.length) add('WARN', '.env in git history', `once committed: ${[...new Set(histEnv)].slice(0, 3).join(', ')}`, 'anyone with the repo can read it from history: rotate every key that was in it');
-const PUBLIC_SECRET = /\b(NEXT_PUBLIC|VITE|EXPO_PUBLIC|REACT_APP|PUBLIC|NUXT_PUBLIC)_\w*(SECRET|SERVICE_ROLE|PRIVATE|ADMIN|_SK\b|OPENAI|ANTHROPIC|GEMINI_API|STRIPE_SECRET)\w*/;
+const PUBLIC_SECRET = /\b(NEXT_PUBLIC|VITE|EXPO_PUBLIC|REACT_APP|PUBLIC|NUXT_PUBLIC)_\w*(SECRET|SERVICE_ROLE|PRIVATE|ADMIN|_SK\b|STRIPE_SECRET|(?:OPENAI|ANTHROPIC|GEMINI)\w*(?:KEY|SECRET|TOKEN))\w*/;
 const pubSecret = corpus.filter(([, t]) => PUBLIC_SECRET.test(t)).map(([f, t]) => `${f} (${t.match(PUBLIC_SECRET)[0]})`);
 add(pubSecret.length ? 'FAIL' : 'OK', 'No secret in the browser bundle', pubSecret.length ? pubSecret.slice(0, 3).join(', ') : 'no secret-named public env var', 'a public env var ships to every visitor: move the call to the server and rotate the key');
 const rawHtml = grep(/dangerouslySetInnerHTML|v-html=|\{@html |\.innerHTML\s*=(?!\s*['"`]\s*['"`])/);

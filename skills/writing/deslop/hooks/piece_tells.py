@@ -18,6 +18,8 @@ cells, so without the doc's styles it cannot tell an eyebrow from a heading. The
 import os
 import re
 
+from shape_tells import check_deck_captions
+
 # 12-24, 11-19: two-digit month and a day past 12, not part of an ISO date, a phone number or a longer run of digits.
 # A day of 12 or under is left alone: "10-12" is as often a count range, a time slot or an age band as a date.
 _MMDD = r"(?<![\d/.:-])(?:0[1-9]|1[0-2])-(?:1[3-9]|2\d|3[01])(?![\d/-]|[.:]\d)"
@@ -68,8 +70,8 @@ def check_provenance_dates(text):
 
 
 def check_piece_tells(text):
-    """BLOCK: lines leaning on a past meeting (any reader), and log-style mm-dd dates (house rule), in a piece others read."""
-    out = check_provenance_dates(text)
+    """BLOCK: lines leaning on a past meeting and deck captions like "Intro 1 of 3" (any reader), and log-style mm-dd dates (house rule), in a piece others read."""
+    out = check_provenance_dates(text) + check_deck_captions(text)
     if not _house():
         return out
     for m in PIECE_DATE.finditer(text):

@@ -10,7 +10,7 @@
         ]
       },
       {
-        "matcher": "Artifact|mcp__.*__create_file|mcp__.*__update_file",
+        "matcher": "Artifact|mcp__.*__create_file|mcp__.*__update_file|mcp__.*__use_figma",
         "hooks": [
           { "type": "command", "command": "python3 ${CLAUDE_PLUGIN_ROOT}/skills/writing/deslop/hooks/artifact_slop_hook.py", "timeout": 10 }
         ]

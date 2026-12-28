@@ -75,3 +75,8 @@ test('a signed webhook and a sanitizer pass', () => {
   assert.equal(row(r, 'User text rendered as HTML').status, 'OK');
   assert.equal(row(r, 'No secret in the browser bundle').status, 'OK');
 });
+
+test('a public model name or base URL is not a secret', () => {
+  const r = run(repo({ 'package.json': '{"dependencies":{"next":"14"}}', 'lib/ai.ts': 'const m = process.env.NEXT_PUBLIC_OPENAI_MODEL; const u = process.env.VITE_ANTHROPIC_BASE_URL;' }));
+  assert.equal(row(r, 'No secret in the browser bundle').status, 'OK');
+});
