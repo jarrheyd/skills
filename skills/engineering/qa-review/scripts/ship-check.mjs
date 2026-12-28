@@ -24,7 +24,9 @@ const sh = (cmd, args, opts = {}) => { try { return execFileSync(cmd, args, { cw
 let files = sh('git', ['ls-files']).split('\n').filter(Boolean);
 if (!files.length) files = sh('find', ['.', '-type', 'f', '-not', '-path', '*/node_modules/*', '-not', '-path', '*/.git/*']).split('\n').filter(Boolean).map((f) => f.replace(/^\.\//, ''));
 const SRC = new Set(['.js', '.jsx', '.ts', '.tsx', '.mjs', '.cjs', '.vue', '.svelte', '.html', '.css', '.scss', '.py', '.go', '.rb', '.php', '.json', '.yaml', '.yml', '.toml']);
-const srcFiles = files.filter((f) => SRC.has(extname(f)) && !/(^|\/)(node_modules|dist|build|\.next|vendor)\//.test(f) && !/lock|\.min\./.test(f));
+const srcFiles = files.filter((f) => SRC.has(extname(f)) && !/(^|\/)(node_modules|dist|build|\.next|vendor)\//.test(f) && !/(^|\/)(package-lock\.json|yarn\.lock|pnpm-lock\.yaml|bun\.lockb?|composer\.lock|Gemfile\.lock|poetry\.lock|Cargo\.lock)$|\.min\./.test(f));
+// test code, fixtures and examples by folder or file suffix, not any path that holds the letters (Testimonials.tsx, latest.ts)
+const NOT_LIVE = /(^|\/)(tests?|__tests__|spec|fixtures?|examples?|mocks?|__mocks__)\/|\.(test|spec|stories)\.|\.example$/i;
 const text = (f) => { try { const p = join(repo, f); return statSync(p).size < 400_000 ? readFileSync(p, 'utf8') : ''; } catch { return ''; } };
 const corpus = srcFiles.map((f) => [f, text(f)]);
 const grep = (re) => corpus.filter(([, t]) => re.test(t)).map(([f]) => f);
@@ -51,9 +53,9 @@ const envTracked = files.filter((f) => /(^|\/)\.env(\.[\w-]+)?$/.test(f) && !/\.
 add(envTracked.length ? 'FAIL' : 'OK', 'Secrets out of the repo', envTracked.length ? `tracked: ${envTracked.join(', ')}` : 'no .env file tracked', 'git rm --cached the file, add it to .gitignore, rotate every key in it');
 const BROWSER_KEY = /AIza[0-9A-Za-z_-]{35}/;
 const KEY = /(AKIA[0-9A-Z]{16}|sk_live_[0-9a-zA-Z]{20,}|sk-ant-[A-Za-z0-9_-]{20,}|sk-(proj-)?[A-Za-z0-9]{32,}|-----BEGIN (RSA |EC )?PRIVATE KEY-----|xox[bap]-[0-9A-Za-z-]{20,}|ghp_[0-9A-Za-z]{36})/;
-const leaked = corpus.filter(([f, t]) => KEY.test(t) && !/test|fixture|example|mock/i.test(f)).map(([f]) => f);
+const leaked = corpus.filter(([f, t]) => KEY.test(t) && !NOT_LIVE.test(f)).map(([f]) => f);
 add(leaked.length ? 'FAIL' : 'OK', 'No live keys in source', leaked.length ? `key pattern in: ${leaked.slice(0, 5).join(', ')}` : 'no key patterns', 'move to the secret store and rotate the key: once pushed, it is leaked');
-const browserKeys = corpus.filter(([f, t]) => BROWSER_KEY.test(t) && !/test|fixture|example|mock/i.test(f)).map(([f]) => f);
+const browserKeys = corpus.filter(([f, t]) => BROWSER_KEY.test(t) && !NOT_LIVE.test(f)).map(([f]) => f);
 if (browserKeys.length) add('WARN', 'Google browser keys', `AIza key in: ${browserKeys.slice(0, 3).join(', ')}`, 'fine in a web app only if restricted by HTTP referrer and to the APIs it needs; check in Cloud console');
 
 // Attacks a vibe-coded app is open to (softwarebyjoe reel Dfvvp0DtB_W, 11-15). Real question: can a
@@ -62,7 +64,7 @@ if (browserKeys.length) add('WARN', 'Google browser keys', `AIza key in: ${brows
 const histEnv = sh('git', ['log', '--all', '--diff-filter=A', '--name-only', '--format=']).split('\n').filter((f) => /(^|\/)\.env(\.[\w-]+)?$/.test(f) && !/\.(example|sample|template|dist)$/.test(f));
 if (histEnv.length && !envTracked.length) add('WARN', '.env in git history', `once committed: ${[...new Set(histEnv)].slice(0, 3).join(', ')}`, 'anyone with the repo can read it from history: rotate every key that was in it');
 const PUBLIC_SECRET = /\b(NEXT_PUBLIC|VITE|EXPO_PUBLIC|REACT_APP|PUBLIC|NUXT_PUBLIC)_\w*(SECRET|SERVICE_ROLE|PRIVATE_?KEY|ADMIN_?(KEY|SECRET|TOKEN|PASSWORD)|_SK\b|STRIPE_SECRET|(?:OPENAI|ANTHROPIC|GEMINI)\w*(?:KEY|SECRET|TOKEN))\w*/;
-const pubSecret = corpus.filter(([f, t]) => PUBLIC_SECRET.test(t) && !/test|fixture|example|mock/i.test(f)).map(([f, t]) => `${f} (${t.match(PUBLIC_SECRET)[0]})`);
+const pubSecret = corpus.filter(([f, t]) => PUBLIC_SECRET.test(t) && !NOT_LIVE.test(f)).map(([f, t]) => `${f} (${t.match(PUBLIC_SECRET)[0]})`);
 add(pubSecret.length ? 'FAIL' : 'OK', 'No secret in the browser bundle', pubSecret.length ? pubSecret.slice(0, 3).join(', ') : 'no secret-named public env var', 'a public env var ships to every visitor: move the call to the server and rotate the key');
 const rawHtml = grep(/dangerouslySetInnerHTML|v-html=|\{@html |\.innerHTML\s*=(?!\s*['"`]\s*['"`])/);
 if (rawHtml.length) check(!!dep(/dompurify|sanitize-html|xss|isomorphic-dompurify|bleach/), 'User text rendered as HTML', `${rawHtml.length} raw-HTML spots, sanitizer present`, `raw HTML in ${rawHtml.slice(0, 3).join(', ')}: sanitize with DOMPurify, or render as text`);

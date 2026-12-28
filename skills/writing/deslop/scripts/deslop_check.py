@@ -68,6 +68,8 @@ def check(text, chat):
 # words" (his 11-17). Here only, not in the Write hook: memory files keep their **Why:** lines.
 def bold_colon_leads(text):
     out = []
+    if not H.HOUSE:  # his taste, house rules only
+        return out
     for i, line in enumerate(text.split("\n"), 1):
         if re.search(r"^\s*(?:[-*]\s+)?\*\*[^*\n]{2,70}(?::\*\*|\*\*:)\s+[A-Za-z0-9]", line):
             out.append((i, "[BLOCK] bold-colon lead ('**Title:** body') - he writes 'bold phrase - supporting words' with a spaced hyphen"))

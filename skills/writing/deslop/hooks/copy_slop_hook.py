@@ -787,10 +787,9 @@ def check_bold_lead_paragraph(content):
         # went out in the BnK marketplace doc 11-17 ("i never do 'bold phrase. supporting sentences'")
         r"<b>[^<]{2,70}\.</b>\s+[A-Z0-9]",
         r"<b>[^<]{2,70}</b>\.\s+[A-Z0-9]",
-        # bold-colon leads in HTML deliverables: he writes "bold phrase - supporting", never "Title: body"
-        r"<(?:b|strong)[^>]*>[^<]{2,70}:</(?:b|strong)>\s+[A-Z0-9]",
-        r"<(?:b|strong)[^>]*>[^<]{2,70}</(?:b|strong)>:\s+[A-Z0-9]",
     ]
+    if HOUSE:  # bold-colon leads in HTML deliverables: his taste ("bold phrase - supporting", never "Title: body"), not a tell for everyone
+        patterns += [r"<(?:b|strong)[^>]*>[^<]{2,70}:</(?:b|strong)>\s+[A-Z0-9]", r"<(?:b|strong)[^>]*>[^<]{2,70}</(?:b|strong)>:\s+[A-Z0-9]"]
     for i, line in enumerate(content.split("\n"), 1):
         for pat in patterns:
             if re.search(pat, line):
