@@ -62,7 +62,7 @@ AI tools default to Inter, Roboto, Arial, or system-ui. These are the typographi
 - **The test**: "Did we CHOOSE this font, or did we just not change it?"
 - **Fix**: Choose a typeface that reflects the brand. Distinctive serif for editorial. Monospace for technical. Bold geometric for playful. The font IS the personality.
 - **Also AI picks (hook blocks, 11-15, a reel teardown):** Bricolage Grotesque, Instrument Sans, Space Mono. JetBrains Mono is on the list too, but a brand guide uses it, so it passes; outside that brand, pick a different mono.
-- **Where to look instead, by feel:** Swiss: ABC Diatype, TWK Lausanne, Switzer, Saans. Friendly: PP Mori, Aeonik, Degular, GT Walsheim. Some personality: Apfel Grotezk, ABC Favorit, Familjen Grotesk, ABC Monument Grotesk. Technical: ABC Diatype Mono, Söhne Mono, Commit Mono, Departure Mono. Free ones on tthe list: Switzer, Familjen Grotesk, IBM Plex Mono, Commit Mono, Departure Mono; the rest need a license.
+- **Where to look instead, by feel:** Swiss: ABC Diatype, TWK Lausanne, Switzer, Saans. Friendly: PP Mori, Aeonik, Degular, GT Walsheim. Some personality: Apfel Grotezk, ABC Favorit, Familjen Grotesk, ABC Monument Grotesk. Technical: ABC Diatype Mono, Söhne Mono, Commit Mono, Departure Mono. Free ones on the list: Switzer, Familjen Grotesk, IBM Plex Mono, Commit Mono, Departure Mono; the rest need a license.
 
 ### 9. Uniform Border Radius
 16px (rounded-2xl) on everything. Cards, buttons, inputs, modals, badges — all the same radius. AI applies one radius value globally because it's safe.
