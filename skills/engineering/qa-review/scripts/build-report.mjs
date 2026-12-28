@@ -98,7 +98,7 @@ function logoHtml() {
 const LOGO = logoHtml();
 // CSS variables: the app's palette, or the neutral default when no brand.json.
 const C = brand?.colors || {};
-const DEF = { bg: '#FCFCFB', surface: '#F6F5F2', ink: '#2E2B27', muted: '#6E675F', primary: '#1E6B4F', accent: '#1E6B4F', ok: '#1E6B4F', bad: '#A4452C', line: '#E7E2DA' };
+const DEF = { bg: '#FCFCFB', surface: '#F5F5F4', ink: '#2E2B27', muted: '#6E675F', primary: '#1E6B4F', accent: '#1E6B4F', ok: '#1E6B4F', bad: '#A4452C', line: '#E7E2DA' };
 const V = { ...DEF, ...C };
 const rootVars = `--ground:${V.bg}; --raise:${V.surface}; --ink:${V.ink}; --soft:${V.muted}; --faint:${V.muted}99;
     --accent:${V.primary}; --wash:${V.surface}; --line:${V.line}; --ok:${V.ok}; --bad:${V.bad};`;

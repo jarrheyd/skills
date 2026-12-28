@@ -32,6 +32,16 @@ SKIP = [
     "design-system/references/", "brand-system/references/",
 ]
 
+# Theme and style files where a page ground can live in code (tailwind.config.js, theme.ts). Only the cream check reads
+# these: the other tells are CSS and markup patterns (a warm app ground sat in .ts and .js).
+THEME_EXTS = {".ts", ".js", ".mjs", ".cjs"}
+
+
+def theme_file(fp):
+    return bool(fp) and not any(s in fp for s in SKIP) and ".min." not in os.path.basename(fp) \
+        and os.path.splitext(fp)[1].lower() in THEME_EXTS and not re.search(r"(?i)[.-](?:test|spec)\.|/tests?/|__tests__", fp)
+
+
 def relevant(fp):
     if not fp or any(s in fp for s in SKIP) or ".min." in os.path.basename(fp):
         return False
@@ -310,10 +320,18 @@ def main():
     if tool not in ("Write", "Edit", "MultiEdit"):
         sys.exit(0)
     fp = ti.get("file_path", "")
-    if not relevant(fp):
+    theme = not relevant(fp) and theme_file(fp)
+    if not relevant(fp) and not theme:
         sys.exit(0)
     content = extract(tool, ti)
     if not content:
+        sys.exit(0)
+    if theme:
+        named = re.search(r"(?i)theme|tokens?|colou?rs?|palette|tailwind", os.path.basename(fp))
+        hits = cream_hits(content, theme="named" if named else True)
+        if hits:
+            print(f"Design AI-Slop BLOCKED - warm page ground in {os.path.basename(fp)}:\n  - " + hits[0], file=sys.stderr)
+            sys.exit(2)
         sys.exit(0)
 
     hits = [msg for rx, msg in TELLS if re.search(rx, content)]

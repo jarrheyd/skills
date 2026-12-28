@@ -30,6 +30,23 @@ CASES = [
     (".tag{color:#f5f1e8}", False),
     ("/* cream-ok: client brand book uses Linen */ body{background:#faf0e6}", False),
     ('<main className="bg-stone-50" />', False),
+    # 12-26 "The warm background makes it look very old maybe something more neutral like off white or gray etc"
+    ("body{background:#F7F5F2}", True),                       # a warm app ground that went out in a video
+    (":root{--ground:#efe9df}", True),                        # a sand shade it was not written from
+    ("body{background:#F7F7F8}", False),                      # the neutral redo
+    ("body{background:#f5f5f4}", False),
+    ("/* warm-ok: client brand book is sand */ body{background:#f4ecd8}", False),
+]
+# theme files (.ts/.js): only the cream check runs there (a warm app ground lived in a tailwind config and theme.ts)
+THEME = [
+    ("tailwind.config.js", "colors: { ground: '#F7F5F2', well: '#ECE8E3' }", True),
+    ("theme.constants.ts", "export const screen = { backgroundColor: '#FDF6E3' };", True),
+    ("theme.constants.ts", "export const screen = { backgroundColor: '#FFFFFF' };", False),
+    ("tailwind.config.js", "colors: { ground: '#F7F7F8' }", False),
+    ("tailwind.config.js", "colors: { ground: '#F7F5F2' } // warm-ok: client print kit", False),
+    ("theme.test.ts", "colors: { ground: '#F7F5F2' }", False),
+    ("Chip.tsx", "<View style={{ backgroundColor: '#FFF3D6' }} />", False),  # a chip, not a page ground
+    ("Screen.tsx", "const s = { surface: '#FAF6EE' };", True),
 ]
 fail = 0
 for css, want in CASES:
@@ -38,4 +55,10 @@ for css, want in CASES:
                         env={**os.environ, "DISABLE_ANTI_SLOP_HOOK": "0"}).returncode
     if (rc == 2) != want:
         fail = 1; print(("MISSED: " if want else "FALSE HIT: ") + css)
+for name, src, want in THEME:
+    data = json.dumps({"tool_name": "Write", "tool_input": {"file_path": "/tmp/x/" + name, "content": src}})
+    rc = subprocess.run([sys.executable, HOOK], input=data, capture_output=True, text=True,
+                        env={**os.environ, "DISABLE_ANTI_SLOP_HOOK": "0"}).returncode
+    if (rc == 2) != want:
+        fail = 1; print(("MISSED: " if want else "FALSE HIT: ") + name + " " + src)
 print("design_hook_test: ok" if not fail else "design_hook_test: FAIL"); sys.exit(fail)
